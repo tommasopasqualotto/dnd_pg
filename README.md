@@ -2,7 +2,7 @@
 
 App web installabile per tablet. La guida all’uso è nel tasto **?** dell’app.
 
-https://tommasopasqualotto.github.io/dnd-pg/
+https://tommasopasqualotto.github.io/dnd_pg/
 
 ## File
 - `index.html`: la scheda (pagina, stile e codice)
