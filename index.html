@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scheda Personaggio D&amp;D 5e / 2024 - Tablet Edition</title>
+    <!-- App a tutto schermo se avviata dalla schermata Home (utile su iPhone) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Tailwind CSS (versione bloccata, così gli aggiornamenti non cambiano il layout) -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Font Awesome 6.4 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cinzel e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configurazione Tailwind: tema scuro tramite classe, font e colori personalizzati -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fantasy: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dnd: {
+                            red: '#c53131',
+                            darkred: '#8a1c1c',
+                            gold: '#d4af37',
+                            darkbg: '#111216',
+                            cardbg: '#1b1d24',
+                            border: '#2e313d',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* BASE: niente lampo al tocco e passaggio morbido tra i temi */
+        html, body {
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* LAYOUT: da 1024px in su la scheda sta in una sola schermata (dvh, con vh di riserva) */
+        @media (min-width: 1024px) {
+            body.tablet-lock {
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+            }
+        }
+
+        /* TEMA SCURO (predefinito): le variabili colorano card, campi e testi */
+        .theme-dark {
+            background-color: #111216;
+            color: #e5e7eb;
+            --card-bg: #1b1d24;
+            --card-border: #2e313d;
+            --input-bg: #12141a;
+            --accent-text: #d4af37;
+            --muted-text: #9ca3af;
+            --scroll-thumb: #4b5563;
+        }
+
+        /* TEMA PERGAMENA: stesse variabili con colori chiari */
+        .theme-parchment {
+            background-color: #e8dcc0;
+            background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.22) 0%, rgba(168,142,93,0.16) 100%);
+            color: #2b1e16;
+            --card-bg: #f6efe0;
+            --card-border: #bfa87a;
+            --input-bg: #fdfaf2;
+            --accent-text: #8a1c1c;
+            --muted-text: #5c4938;
+            --scroll-thumb: #9c8256;
+        }
+
+        /* SFONDO PERGAMENA: paesaggio SVG fisso dietro i contenuti */
+        .theme-parchment::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' preserveAspectRatio='xMidYMax slice'%3E%3Ccircle cx='1030' cy='150' r='70' fill='%23e8a54b' opacity='.38'/%3E%3Cpath d='M0 330 Q260 220 560 340 T1100 300 T1440 310 V600 H0Z' fill='%23d9b577' opacity='.38'/%3E%3Cpath d='M0 430 Q330 320 720 450 T1440 400 V600 H0Z' fill='%23c99a5b' opacity='.38'/%3E%3Cpath d='M0 520 Q420 440 860 540 T1440 510 V600 H0Z' fill='%23b07d45' opacity='.38'/%3E%3C/svg%3E") bottom center / cover no-repeat,
+                linear-gradient(#f3e2bd, #e8cf9c);
+        }
+
+        /* COMPONENTI: riquadri e campi che seguono il tema attivo */
+        .sheet-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+        }
+
+        .sheet-input {
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: inherit;
+        }
+
+        .sheet-input:focus {
+            outline: none;
+            border-color: #c53131;
+            box-shadow: 0 0 0 2px rgba(197, 49, 49, 0.22);
+        }
+
+        /* TESTI: colore di accento e colore attenuato */
+        .accent-title { color: var(--accent-text); }
+        .muted-text { color: var(--muted-text); }
+
+        /* VISTA ESPANSA AZIONI: liste su 1 colonna, 2 da 768px in su */
+        #actionsFullscreen { background-color: var(--card-bg); }
+        #actionsFullscreenBody [id^="list-"] {
+            max-height: none;
+            overflow: visible;
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 0.375rem;
+        }
+        #actionsFullscreenBody [id^="list-"] > * { margin-top: 0 !important; }
+        @media (min-width: 768px) {
+            #actionsFullscreenBody [id^="list-"] {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* ANIMAZIONE: piccolo "salto" di ogni nuovo tiro nel log */
+        @keyframes rollPop {
+            0% { transform: scale(0.9) rotate(-3deg); opacity: 0.6; }
+            60% { transform: scale(1.03) rotate(1.5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-roll { animation: rollPop 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* SCROLLBAR: proprietà standard (Firefox) e pseudo-elementi WebKit */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--scroll-thumb) transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: var(--scroll-thumb); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background-color: #c53131; }
+
+        /* CAMPI NUMERICI: nasconde le freccette in tutti i browser */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+        /* SAFARI: prefisso per la sfocatura dietro i pulsanti del ritratto */
+        .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+        /* GUIDA: copre tutta la finestra, sopra pannelli e modali, con scorrimento proprio */
+        #helpOverlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background-color: var(--card-bg); }
+        #helpOverlay[hidden] { display: none; }
+        .help-bar { position: -webkit-sticky; position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1rem; }
+        .help-bar h2 { font-size: 1.1rem; font-weight: 700; }
+        .help-bar button { padding: 0.4rem 0.8rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.8rem; }
+        .help-body { max-width: 46rem; margin: 0 auto; padding: 1rem 1rem 3rem; font-size: 0.9rem; line-height: 1.55; }
+        .help-body nav { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .help-body nav a { color: inherit; text-decoration: none; border: 1px solid var(--card-border); border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.8rem; }
+        .help-body section { padding-top: 1.5rem; scroll-margin-top: 3.5rem; }
+        .help-body h3 { font-size: 1.15rem; font-weight: 700; border-bottom: 1px solid var(--card-border); }
+        .help-body h4 { font-weight: 700; margin-top: 0.8rem; }
+        .help-body ul { list-style: disc; padding-left: 1.2rem; }
+
+        /* AZIONI MAGICHE: rosa arcano con bordo che scorre e alone pulsante; il contenuto resta fermo e leggibile */
+        #magicActionsBox {
+            --magic: #ff4fa8;
+            --magic-title: #ff8cc6;
+            border: 2px solid transparent;
+            background:
+                linear-gradient(rgba(255, 79, 168, 0.09), rgba(255, 79, 168, 0.03)) padding-box,
+                linear-gradient(var(--card-bg), var(--card-bg)) padding-box,
+                linear-gradient(90deg, var(--magic), #ffd1e8, #c2186a, var(--magic)) border-box;
+            background-size: 100% 100%, 100% 100%, 300% 100%;
+            animation: magicFlow 6s linear infinite, magicGlow 3s ease-in-out infinite;
+        }
+        .theme-parchment #magicActionsBox { --magic-title: #a3125f; }
+        #magicActionsBox h3 { color: var(--magic-title); }
+        /* Due scintille accanto al titolo (decorative) */
+        #magicActionsBox h3::after { content: "\2726  \2727"; white-space: pre; display: inline-block; margin-left: 0.4rem; animation: magicTwinkle 2.2s ease-in-out infinite; }
+        @keyframes magicFlow { to { background-position: 0 0, 0 0, 300% 0; } }
+        @keyframes magicGlow {
+            0%, 100% { box-shadow: 0 0 6px rgba(255, 79, 168, 0.30); }
+            50% { box-shadow: 0 0 18px rgba(255, 79, 168, 0.60); }
+        }
+        @keyframes magicTwinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+        /* Chi ha ridotto le animazioni vede colore e alone fissi */
+        @media (prefers-reduced-motion: reduce) {
+            #magicActionsBox, #magicActionsBox h3::after { animation: none; }
+            #magicActionsBox { box-shadow: 0 0 10px rgba(255, 79, 168, 0.40); }
+        }
+    </style>
+    <!-- App installabile: descrizione, colore della barra e icone -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#121417">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body class="theme-dark tablet-lock font-sans flex flex-col min-h-screen pb-3 lg:pb-0">
+
+    <!-- 1. BARRA SUPERIORE COMPATTA (Nessun drago, nessun Allineamento, nessun XP) -->
+    <!-- Intestazione fissa: i campi con data-bind si salvano da soli; a destra i comandi rapidi -->
+    <header class="sticky top-0 z-40 shrink-0 sheet-card border-x-0 border-t-0 shadow-md px-3 py-1.5">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+            <!-- Nome & Dettagli Principali -->
+            <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-[260px]">
+                <input type="text" data-bind="name" class="sheet-input rounded-lg px-2.5 py-1 font-fantasy text-sm sm:text-base font-bold accent-title w-36 sm:w-44" placeholder="Nome Eroe">
+
+                <div class="flex items-center gap-1 sheet-input rounded-lg px-2 py-1 text-xs">
+                    <input type="text" data-bind="class" class="bg-transparent font-semibold w-20 focus:outline-none" placeholder="Classe">
+                    <span class="muted-text">Lv.</span>
+                    <input type="number" min="1" max="20" data-bind="level" class="w-7 text-center bg-transparent font-bold focus:outline-none">
+                </div>
+
+                <input type="text" data-bind="race" class="sheet-input rounded-lg px-2 py-1 text-xs w-20 hidden sm:block" placeholder="Razza">
+                <input type="text" data-bind="background" class="sheet-input rounded-lg px-2 py-1 text-xs w-24 hidden md:block" placeholder="Background">
+
+                <!-- Bonus Competenza -->
+                <div class="sheet-input rounded-lg px-2 py-1 text-xs flex items-center gap-1" title="Bonus di Competenza">
+                    <span class="text-[10px] uppercase font-bold muted-text">Comp.</span>
+                    <span id="profBonusDisplay" class="font-fantasy font-extrabold text-dnd-red">+2</span>
+                </div>
+
+                <!-- Ispirazione: SOLO 4 stelline dorate -->
+                <div class="sheet-input rounded-lg px-2 py-1 flex items-center gap-1" title="Punti Ispirazione (0-4)">
+                    <button type="button" onclick="setInspiration(1)" class="insp-star-1 text-xs hover:scale-110 transition p-0.5" aria-label="1 Ispirazione"><i class="fa-regular fa-star opacity-40"></i></button>
+                    <button type="button" onclick="setInspiration(2)" class="insp-star-2 text-xs hover:scale-110 transition p-0.5" aria-label="2 Ispirazioni"><i class="fa-regular fa-star opacity-40"></i></button>
+                    <button type="button" onclick="setInspiration(3)" class="insp-star-3 text-xs hover:scale-110 transition p-0.5" aria-label="3 Ispirazioni"><i class="fa-regular fa-star opacity-40"></i></button>
+                    <button type="button" onclick="setInspiration(4)" class="insp-star-4 text-xs hover:scale-110 transition p-0.5" aria-label="4 Ispirazioni"><i class="fa-regular fa-star opacity-40"></i></button>
+                </div>
+            </div>
+
+            <!-- Controlli Rapidi -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="shortRest()" class="sheet-input hover:border-dnd-gold px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition" title="Riposo Breve (Tira 1 Dado Vita)">
+                    <i class="fa-solid fa-mug-hot text-dnd-gold"></i> <span>B</span>
+                </button>
+                <button type="button" onclick="longRest()" class="bg-dnd-gold/20 border border-dnd-gold/50 hover:bg-dnd-gold hover:text-black px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition" title="Riposo Lungo (Ripristina PF &amp; Slot)">
+                    <i class="fa-solid fa-moon"></i> <span>L</span>
+                </button>
+                <!-- Guida all’uso dell’app -->
+                <button type="button" id="helpBtn" onclick="openHelp()" class="sheet-input px-2.5 py-1 rounded-lg text-xs font-bold hover:border-dnd-gold transition" title="Guida" aria-label="Apri la guida">?</button>
+                <!-- Schermo intero del browser: lo stesso tasto entra ed esce -->
+                <button type="button" id="fullscreenBtn" onclick="toggleBrowserFullscreen()" class="sheet-input px-2 py-1 rounded-lg text-xs hover:border-dnd-gold transition" title="Schermo intero" aria-label="Schermo intero" aria-pressed="false">
+                    <i id="fullscreenIcon" class="fa-solid fa-maximize text-dnd-gold"></i>
+                </button>
+                <button type="button" onclick="toggleTheme()" class="sheet-input px-2 py-1 rounded-lg text-xs hover:border-dnd-red transition" title="Cambia Tema Scuro / Pergamena">
+                    <i id="themeIcon" class="fa-solid fa-scroll text-dnd-gold"></i>
+                </button>
+                <button type="button" onclick="exportJSON()" class="sheet-input px-2 py-1 rounded-lg text-xs hover:border-dnd-gold transition" title="Esporta JSON">
+                    <i class="fa-solid fa-download text-dnd-gold"></i>
+                </button>
+                <label class="sheet-input px-2 py-1 rounded-lg text-xs cursor-pointer hover:border-dnd-gold transition" title="Importa JSON">
+                    <i class="fa-solid fa-upload text-dnd-gold"></i>
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)">
+                </label>
+                <button type="button" onclick="openResetModal()" class="bg-dnd-red/10 border border-dnd-red/40 text-dnd-red px-2 py-1 rounded-lg text-xs hover:bg-dnd-red hover:text-white transition" title="Carica Personaggio Esempio">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button type="button" onclick="toggleDiceDrawer()" class="bg-dnd-red text-white px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 shadow hover:bg-dnd-darkred transition">
+                    <i class="fa-solid fa-dice-d20"></i>
+                    <span class="hidden sm:inline">Dadi</span>
+                </button>
+                <button type="button" onclick="undo()" class="undo-btn sheet-input px-2 py-1 rounded-lg text-xs font-bold disabled:opacity-30 transition" title="Annulla ultima modifica" disabled>
+                    <i class="fa-solid fa-arrow-rotate-left"></i> <span class="hidden md:inline">Annulla</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LAYOUT PRINCIPALE TABLET (singola schermata su lg >= 1024px) -->
+    <main class="max-w-[1440px] w-full mx-auto px-3 pt-2.5 pb-2.5 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+        <!-- 2. COLONNA SINISTRA: Ritratto espanso fino al limite + 6 Caratteristiche/TS compatte -->
+        <!-- Colonna sinistra: la griglia delle caratteristiche è generata da renderCompactAbilities() -->
+        <aside class="lg:col-span-3 flex flex-col gap-2.5 min-h-0 h-full">
+            <!-- Box Ritratto Personaggio -->
+            <div class="sheet-card rounded-xl p-2 shadow flex-1 min-h-[160px] flex flex-col">
+                <div class="relative w-full flex-1 min-h-[140px] rounded-lg overflow-hidden sheet-input flex items-center justify-center group">
+                    <img id="portraitImg" src="" alt="Ritratto Personaggio" class="w-full h-full object-cover hidden">
+                    <div id="portraitPlaceholder" class="flex flex-col items-center justify-center text-center p-3 muted-text">
+                        <i class="fa-solid fa-user-shield text-4xl opacity-40 mb-2"></i>
+                        <span class="text-[11px] font-medium">Aggiungi Ritratto</span>
+                        <span class="text-[10px] opacity-70">Carica file o URL</span>
+                    </div>
+                    <div class="absolute inset-x-0 bottom-0 p-1.5 bg-black/65 backdrop-blur-sm flex items-center justify-center gap-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                        <label class="bg-dnd-red hover:bg-dnd-darkred text-white px-2 py-1 rounded text-[10px] font-bold cursor-pointer flex items-center gap-1">
+                            <i class="fa-solid fa-image"></i> File
+                            <input type="file" accept="image/*" class="hidden" onchange="uploadPortrait(event)">
+                        </label>
+                        <button type="button" onclick="openUrlModal()" class="bg-white/20 hover:bg-white/30 text-white px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-link"></i> URL
+                        </button>
+                        <button type="button" onclick="removePortrait()" class="bg-black/50 hover:bg-dnd-red text-white px-1.5 py-1 rounded text-[10px]" title="Rimuovi">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Griglia Compatta 2x3: 6 Caratteristiche + Modificatore + Tiro Salvezza -->
+            <div class="sheet-card rounded-xl p-2 shadow shrink-0">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                    <h2 class="font-fantasy text-[11px] font-bold uppercase tracking-wider accent-title">Caratteristiche &amp; TS</h2>
+                    <span class="text-[9px] muted-text"><i class="fa-solid fa-dice-d20"></i> Tira</span>
+                </div>
+                <div id="abilityGridCompact" class="grid grid-cols-2 gap-1.5"></div>
+            </div>
+        </aside>
+
+        <!-- 3. AREA CENTRALE-DESTRA -->
+        <section class="lg:col-span-9 flex flex-col gap-2.5 min-h-0 h-full">
+
+            <!-- STRISCIA STATISTICHE VITALI COMPATTA -->
+            <!-- Statistiche vitali: CA, iniziativa, velocità, PF, dadi vita, tiri contro la morte -->
+            <div class="sheet-card rounded-xl p-2 shrink-0 shadow grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
+                <!-- CA -->
+                <div class="sm:col-span-1 sheet-input rounded-lg py-1 px-1 text-center flex flex-col items-center">
+                    <span class="text-[9px] uppercase font-bold muted-text leading-none">CA</span>
+                    <input type="number" data-bind="ac" class="w-10 text-center bg-transparent font-fantasy text-xl font-bold focus:outline-none leading-tight">
+                </div>
+                <!-- Iniziativa -->
+                <button type="button" onclick="rollInitiative()" class="sm:col-span-1 sheet-input rounded-lg py-1 px-1 text-center flex flex-col items-center hover:border-dnd-red transition">
+                    <span class="text-[9px] uppercase font-bold muted-text leading-none">Iniz.</span>
+                    <span id="initDisplay" class="font-fantasy text-xl font-bold leading-tight text-dnd-red">+0</span>
+                </button>
+                <!-- Velocità -->
+                <div class="sm:col-span-1 sheet-input rounded-lg py-1 px-1 text-center flex flex-col items-center">
+                    <span class="text-[9px] uppercase font-bold muted-text leading-none">Vel.</span>
+                    <input type="text" data-bind="speed" class="w-11 text-center bg-transparent font-fantasy text-lg font-bold focus:outline-none leading-tight">
+                </div>
+
+                <!-- Gestore Punti Ferita (PF) -->
+                <div class="col-span-2 sm:col-span-5 sheet-input rounded-lg px-2.5 py-1 flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-[11px] gap-1">
+                        <div class="flex items-center gap-1">
+                            <i class="fa-solid fa-heart text-dnd-red"></i>
+                            <input type="number" data-bind="hp.current" id="hpCurrent" class="w-10 text-center sheet-card rounded font-fantasy text-base font-bold text-emerald-500 py-0.5">
+                            <span class="muted-text">/</span>
+                            <input type="number" data-bind="hp.max" id="hpMax" class="w-9 text-center bg-transparent font-bold" title="PF Massimi">
+                            <span class="muted-text text-[10px] ml-1">Temp:</span>
+                            <input type="number" data-bind="hp.temp" id="hpTemp" class="w-8 text-center sheet-card rounded font-bold text-sky-400 py-0.5 text-[11px]">
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="hpDelta" value="5" min="1" class="w-8 sheet-card rounded py-0.5 text-center text-[11px] font-bold">
+                            <button type="button" onclick="modifyHP(-1)" class="bg-dnd-red hover:bg-dnd-darkred text-white px-1.5 py-0.5 rounded text-[10px] font-bold">-</button>
+                            <button type="button" onclick="modifyHP(1)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-1.5 py-0.5 rounded text-[10px] font-bold">+</button>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-700/40 rounded-full overflow-hidden">
+                        <div id="hpBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Dadi Vita -->
+                <div class="sm:col-span-2 sheet-input rounded-lg px-2 py-1 text-center">
+                    <span class="block text-[9px] uppercase font-bold muted-text leading-none mb-1">Dadi Vita</span>
+                    <div class="flex items-center justify-center gap-1 text-xs font-bold">
+                        <input type="number" data-bind="hitDice.current" id="hdCurrent" class="w-7 bg-transparent text-center border-b border-dnd-border">
+                        <span>/</span>
+                        <input type="text" data-bind="hitDice.total" class="w-10 bg-transparent text-center border-b border-dnd-border" placeholder="3d10">
+                    </div>
+                </div>
+
+                <!-- Salvezza Morte -->
+                <div class="sm:col-span-2 sheet-input rounded-lg px-2 py-1 flex flex-col items-center justify-center">
+                    <span class="text-[9px] uppercase font-bold muted-text leading-none mb-1">Morte</span>
+                    <div class="flex items-center gap-2 text-[10px]">
+                        <div class="flex items-center gap-0.5" title="Successi">
+                            <i class="fa-solid fa-check text-emerald-500 mr-0.5"></i>
+                            <button type="button" onclick="toggleDeathSave('success', 0)" class="death-s-0 w-3 h-3 rounded-full border border-emerald-500" aria-label="Successo 1"></button>
+                            <button type="button" onclick="toggleDeathSave('success', 1)" class="death-s-1 w-3 h-3 rounded-full border border-emerald-500" aria-label="Successo 2"></button>
+                            <button type="button" onclick="toggleDeathSave('success', 2)" class="death-s-2 w-3 h-3 rounded-full border border-emerald-500" aria-label="Successo 3"></button>
+                        </div>
+                        <div class="flex items-center gap-0.5" title="Fallimenti">
+                            <i class="fa-solid fa-skull text-dnd-red mr-0.5"></i>
+                            <button type="button" onclick="toggleDeathSave('fail', 0)" class="death-f-0 w-3 h-3 rounded-full border border-dnd-red" aria-label="Fallimento 1"></button>
+                            <button type="button" onclick="toggleDeathSave('fail', 1)" class="death-f-1 w-3 h-3 rounded-full border border-dnd-red" aria-label="Fallimento 2"></button>
+                            <button type="button" onclick="toggleDeathSave('fail', 2)" class="death-f-2 w-3 h-3 rounded-full border border-dnd-red" aria-label="Fallimento 3"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. PANNELLO PRINCIPALE A TAB -->
+            <div class="sheet-card rounded-xl shadow overflow-hidden flex-1 min-h-0 flex flex-col">
+                <!-- Barra delle schede: switchTab() mostra il pannello scelto -->
+                <div class="flex overflow-x-auto shrink-0 border-b border-dnd-border/50 bg-black/10">
+                    <!-- Tab 1: Azioni & Combattimento + icona discreta espandi -->
+                    <div class="flex items-center border-b-2 border-dnd-red" id="tab-actions-wrap">
+                        <button type="button" onclick="switchTab('actions')" id="tab-actions" class="tab-btn pl-3 pr-1.5 py-2 text-xs font-fantasy font-bold uppercase tracking-wider text-dnd-red flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-khanda"></i> Azioni &amp; Combattimento
+                        </button>
+                        <button type="button" onclick="toggleActionsFullscreen()" class="pr-2.5 pl-1 py-2 text-[11px] muted-text hover:text-dnd-gold transition" title="Apri Azioni &amp; Combattimento a tutto schermo">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="switchTab('skills')" id="tab-skills" class="tab-btn px-3 py-2 text-xs font-fantasy font-bold uppercase tracking-wider border-b-2 border-transparent muted-text hover:text-dnd-gold flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-list-check"></i> Abilità
+                    </button>
+                    <button type="button" onclick="switchTab('spells')" id="tab-spells" class="tab-btn px-3 py-2 text-xs font-fantasy font-bold uppercase tracking-wider border-b-2 border-transparent muted-text hover:text-dnd-gold flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-wand-sparkles"></i> Incantesimi
+                    </button>
+                    <button type="button" onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn px-3 py-2 text-xs font-fantasy font-bold uppercase tracking-wider border-b-2 border-transparent muted-text hover:text-dnd-gold flex items-center gap-1.5 whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M9 3a2 2 0 0 0-2 2v1H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V9a3 3 0 0 0-3-3h-1V5a2 2 0 0 0-2-2H9Zm0 2h6v1H9V5Zm-2 5h10a1 1 0 0 1 1 1v1H6v-1a1 1 0 0 1 1-1Zm-1 4h12v4a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4Zm4 1v1.5h4V15h-4Z"/>
+                        </svg>
+                        Inventario
+                    </button>
+                    <button type="button" onclick="switchTab('notes')" id="tab-notes" class="tab-btn px-3 py-2 text-xs font-fantasy font-bold uppercase tracking-wider border-b-2 border-transparent muted-text hover:text-dnd-gold flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-book-open"></i> Build &amp; Note
+                    </button>
+                </div>
+
+                <!-- Tab 1: AZIONI & COMBATTIMENTO -->
+                <div id="content-actions" class="tab-content p-2.5 flex-1 min-h-0 overflow-y-auto">
+                    <div id="actionsBlock" class="h-full">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 h-full">
+                            <!-- BOX 1: AZIONI (VERDE) -->
+                            <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/5 dark:bg-emerald-950/20 flex flex-col shadow overflow-hidden min-h-0">
+                                <div class="px-3 py-1 bg-emerald-600/20 border-b border-emerald-500/30 flex items-center justify-between shrink-0">
+                                    <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-khanda"></i> Azioni
+                                    </h3>
+                                    <button type="button" onclick="addActionItem('actions')" class="text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded transition">
+                                        <i class="fa-solid fa-plus"></i> Aggiungi
+                                    </button>
+                                </div>
+                                <div id="list-actions" class="p-1.5 space-y-1.5 flex-1 min-h-0 overflow-y-auto"></div>
+                            </div>
+
+                            <!-- BOX 2: AZIONI BONUS (AZZURRO) -->
+                            <div class="rounded-xl border border-sky-500/40 bg-sky-500/5 dark:bg-sky-950/20 flex flex-col shadow overflow-hidden min-h-0">
+                                <div class="px-3 py-1 bg-sky-600/20 border-b border-sky-500/30 flex items-center justify-between shrink-0">
+                                    <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-bolt"></i> Azioni Bonus
+                                    </h3>
+                                    <button type="button" onclick="addActionItem('bonusActions')" class="text-[10px] font-bold bg-sky-600 hover:bg-sky-700 text-white px-2 py-0.5 rounded transition">
+                                        <i class="fa-solid fa-plus"></i> Aggiungi
+                                    </button>
+                                </div>
+                                <div id="list-bonusActions" class="p-1.5 space-y-1.5 flex-1 min-h-0 overflow-y-auto"></div>
+                            </div>
+
+                            <!-- BOX 3: REAZIONI (VIOLA) -->
+                            <div class="rounded-xl border border-purple-500/40 bg-purple-500/5 dark:bg-purple-950/20 flex flex-col shadow overflow-hidden min-h-0">
+                                <div class="px-3 py-1 bg-purple-600/20 border-b border-purple-500/30 flex items-center justify-between shrink-0">
+                                    <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-rotate-left"></i> Reazioni
+                                    </h3>
+                                    <button type="button" onclick="addActionItem('reactions')" class="text-[10px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-2 py-0.5 rounded transition">
+                                        <i class="fa-solid fa-plus"></i> Aggiungi
+                                    </button>
+                                </div>
+                                <div id="list-reactions" class="p-1.5 space-y-1.5 flex-1 min-h-0 overflow-y-auto"></div>
+                            </div>
+
+                            <!-- BOX 4: EFFETTI PASSIVI (GRIGIO) -->
+                            <div class="rounded-xl border border-slate-500/40 bg-slate-500/5 dark:bg-slate-900/30 flex flex-col shadow overflow-hidden min-h-0">
+                                <div class="px-3 py-1 bg-slate-500/20 border-b border-slate-500/30 flex items-center justify-between shrink-0">
+                                    <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-eye"></i> Effetti Passivi
+                                    </h3>
+                                    <button type="button" onclick="addActionItem('passives')" class="text-[10px] font-bold bg-slate-600 hover:bg-slate-700 text-white px-2 py-0.5 rounded transition">
+                                        <i class="fa-solid fa-plus"></i> Aggiungi
+                                    </button>
+                                </div>
+                                <div class="px-2 pt-1.5 grid grid-cols-3 gap-1.5 text-center text-[10px] shrink-0">
+                                    <div class="sheet-input rounded py-0.5"><span class="muted-text">Percez.</span> <strong id="passivePerc" class="ml-1">11</strong></div>
+                                    <div class="sheet-input rounded py-0.5"><span class="muted-text">Indag.</span> <strong id="passiveInv" class="ml-1">10</strong></div>
+                                    <div class="sheet-input rounded py-0.5"><span class="muted-text">Intuiz.</span> <strong id="passiveIns" class="ml-1">15</strong></div>
+                                </div>
+                                <div id="list-passives" class="p-1.5 space-y-1.5 flex-1 min-h-0 overflow-y-auto"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: ABILITÀ -->
+                <div id="content-skills" class="tab-content hidden p-2.5 flex-1 min-h-0 overflow-y-auto">
+                    <div class="flex items-center justify-end text-[10px] muted-text mb-2 gap-3">
+                        <span><i class="fa-regular fa-circle"></i> Nessuna</span>
+                        <span><i class="fa-solid fa-circle text-dnd-red"></i> Competenza</span>
+                        <span><i class="fa-solid fa-star text-dnd-gold"></i> Maestria</span>
+                    </div>
+                    <div id="skillsContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-3 gap-y-1.5"></div>
+                </div>
+
+                <!-- Tab 3: INCANTESIMI -->
+                <div id="content-spells" class="tab-content hidden p-2.5 flex-1 min-h-0 overflow-y-auto space-y-2.5">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="sheet-input rounded-lg p-1.5 text-center">
+                            <span class="block text-[9px] uppercase font-bold muted-text">Caratt. Incant.</span>
+                            <select id="spellAbility" data-bind="spellAbility" class="bg-transparent font-bold text-xs focus:outline-none">
+                                <option value="int" class="bg-gray-900 text-white">INT</option>
+                                <option value="wis" class="bg-gray-900 text-white">SAG</option>
+                                <option value="cha" class="bg-gray-900 text-white">CAR</option>
+                            </select>
+                        </div>
+                        <div class="sheet-input rounded-lg p-1.5 text-center">
+                            <span class="block text-[9px] uppercase font-bold muted-text">CD Salvezza</span>
+                            <p id="spellDC" class="font-fantasy text-base font-extrabold text-dnd-gold">13</p>
+                        </div>
+                        <button type="button" onclick="rollSpellAttack()" class="sheet-input rounded-lg p-1.5 text-center hover:border-dnd-red transition">
+                            <span class="block text-[9px] uppercase font-bold muted-text">Attacco Magico</span>
+                            <p id="spellAttackBonus" class="font-fantasy text-base font-extrabold text-dnd-red">+5</p>
+                        </button>
+                    </div>
+                    <div id="spellSlotsGrid" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <select id="spellFilter" onchange="renderSpells()" class="sheet-input rounded px-2 py-1 text-xs">
+                            <option value="all">Tutti i livelli</option>
+                            <option value="0">Trucchetti (0)</option>
+                            <option value="1">1° Livello</option>
+                            <option value="2">2° Livello</option>
+                            <option value="3">3° Livello</option>
+                            <option value="4">4° Livello</option>
+                            <option value="5">5° Livello</option>
+                            <option value="6">6° Livello</option>
+                            <option value="7">7° Livello</option>
+                            <option value="8">8° Livello</option>
+                            <option value="9">9° Livello</option>
+                        </select>
+                        <button type="button" onclick="addSpell()" class="bg-dnd-red/15 text-dnd-red border border-dnd-red/40 hover:bg-dnd-red hover:text-white px-2.5 py-1 rounded text-xs font-bold transition">+ Aggiungi</button>
+                    </div>
+                    <div id="spellsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+                </div>
+
+                <!-- Tab 4: INVENTARIO -->
+                <div id="content-inventory" class="tab-content hidden p-2.5 flex-1 min-h-0 overflow-y-auto space-y-2.5">
+                    <!-- Box Monete Compatti (singola riga stretta) -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <div class="sheet-input rounded px-2 py-1 flex items-center gap-1 border-t-2 border-t-amber-700">
+                            <span class="text-[9px] font-bold muted-text">MR</span>
+                            <input type="number" data-bind="coins.cp" class="w-10 text-center bg-transparent font-bold text-xs focus:outline-none">
+                        </div>
+                        <div class="sheet-input rounded px-2 py-1 flex items-center gap-1 border-t-2 border-t-slate-400">
+                            <span class="text-[9px] font-bold muted-text">MA</span>
+                            <input type="number" data-bind="coins.sp" class="w-10 text-center bg-transparent font-bold text-xs focus:outline-none">
+                        </div>
+                        <div class="sheet-input rounded px-2 py-1 flex items-center gap-1 border-t-2 border-t-teal-400">
+                            <span class="text-[9px] font-bold muted-text">ME</span>
+                            <input type="number" data-bind="coins.ep" class="w-10 text-center bg-transparent font-bold text-xs focus:outline-none">
+                        </div>
+                        <div class="sheet-input rounded px-2 py-1 flex items-center gap-1 border-t-2 border-t-dnd-gold">
+                            <span class="text-[9px] font-bold text-dnd-gold">MO</span>
+                            <input type="number" data-bind="coins.gp" class="w-12 text-center bg-transparent font-bold text-xs focus:outline-none">
+                        </div>
+                        <div class="sheet-input rounded px-2 py-1 flex items-center gap-1 border-t-2 border-t-indigo-300">
+                            <span class="text-[9px] font-bold muted-text">MP</span>
+                            <input type="number" data-bind="coins.pp" class="w-10 text-center bg-transparent font-bold text-xs focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Consumabili & Oggetti Chiave -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div class="rounded-xl border border-amber-500/40 bg-amber-500/5 dark:bg-amber-950/15 flex flex-col shadow overflow-hidden">
+                            <div class="px-3 py-1.5 bg-amber-600/20 border-b border-amber-500/30 flex items-center justify-between gap-2">
+                                <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-flask"></i> Consumabili
+                                </h3>
+                                <button type="button" onclick="openNewItemModal('consumables')" class="text-[10px] font-bold bg-amber-600 hover:bg-amber-700 text-white px-2 py-0.5 rounded transition whitespace-nowrap">
+                                    <i class="fa-solid fa-plus"></i> Aggiungi
+                                </button>
+                            </div>
+                            <div id="consumablesList" class="p-2 space-y-1.5"></div>
+                        </div>
+
+                        <div class="rounded-xl border border-indigo-500/40 bg-indigo-500/5 dark:bg-indigo-950/15 flex flex-col shadow overflow-hidden">
+                            <div class="px-3 py-1.5 bg-indigo-600/20 border-b border-indigo-500/30 flex items-center justify-between gap-2">
+                                <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-key"></i> Oggetti Chiave
+                                </h3>
+                                <button type="button" onclick="openNewItemModal('keyItems')" class="text-[10px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-2 py-0.5 rounded transition whitespace-nowrap">
+                                    <i class="fa-solid fa-plus"></i> Aggiungi
+                                </button>
+                            </div>
+                            <div id="keyItemsList" class="p-2 space-y-1.5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 5: BUILD & NOTE -->
+                <div id="content-notes" class="tab-content hidden p-2.5 flex-1 min-h-0 overflow-y-auto grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="flex flex-col gap-1.5 min-h-0">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider accent-title flex items-center gap-1.5">
+                                <i class="fa-solid fa-award"></i> Build
+                            </h3>
+                            <button type="button" onclick="openNewBuildModal()" class="text-[10px] font-bold bg-dnd-red/15 text-dnd-red border border-dnd-red/40 hover:bg-dnd-red hover:text-white px-2 py-0.5 rounded transition">
+                                <i class="fa-solid fa-plus"></i> Aggiungi
+                            </button>
+                        </div>
+                        <div id="buildList" class="space-y-1.5 flex-1 overflow-y-auto pr-0.5"></div>
+                    </div>
+                    <div class="flex flex-col gap-1.5 min-h-0">
+                        <h3 class="font-fantasy text-xs font-bold uppercase tracking-wider accent-title flex items-center gap-1.5">
+                            <i class="fa-solid fa-feather-pointed"></i> Note di Sessione
+                        </h3>
+                        <textarea data-bind="notes" class="sheet-input w-full flex-1 min-h-[220px] rounded-xl p-3 text-xs leading-relaxed resize-none" placeholder="PNG, missioni, indizi, appunti..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 5. DICE ROLLER DRAWER -->
+    <!-- Pannello laterale dei dadi: entra da destra togliendo la classe translate-x-full -->
+    <aside id="diceDrawer" class="fixed top-0 right-0 h-full w-full sm:w-80 sheet-card border-l border-dnd-border shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-3 border-b border-dnd-border/50 flex items-center justify-between bg-dnd-red text-white">
+            <h2 class="font-fantasy font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-dice-d20"></i> Log dei Tiri</h2>
+            <button type="button" onclick="toggleDiceDrawer()" class="hover:bg-white/20 p-1 rounded" aria-label="Chiudi dadi"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-2.5 border-b border-dnd-border/40 flex gap-1.5 text-xs">
+            <button type="button" onclick="setRollMode('normal')" id="mode-normal" class="flex-1 py-1 rounded font-bold bg-dnd-red text-white">Norm.</button>
+            <button type="button" onclick="setRollMode('adv')" id="mode-adv" class="flex-1 py-1 rounded font-bold sheet-input">Vant.</button>
+            <button type="button" onclick="setRollMode('dis')" id="mode-dis" class="flex-1 py-1 rounded font-bold sheet-input">Svant.</button>
+        </div>
+        <div class="p-2.5 border-b border-dnd-border/40 grid grid-cols-4 gap-1.5 text-xs font-bold">
+            <button type="button" onclick="rollCustomDie(4)" class="sheet-input py-1.5 rounded hover:border-dnd-gold">d4</button>
+            <button type="button" onclick="rollCustomDie(6)" class="sheet-input py-1.5 rounded hover:border-dnd-gold">d6</button>
+            <button type="button" onclick="rollCustomDie(8)" class="sheet-input py-1.5 rounded hover:border-dnd-gold">d8</button>
+            <button type="button" onclick="rollCustomDie(10)" class="sheet-input py-1.5 rounded hover:border-dnd-gold">d10</button>
+            <button type="button" onclick="rollCustomDie(12)" class="sheet-input py-1.5 rounded hover:border-dnd-gold">d12</button>
+            <button type="button" onclick="rollCustomDie(20)" class="bg-dnd-red text-white py-1.5 rounded hover:bg-dnd-darkred">d20</button>
+            <button type="button" onclick="rollCustomDie(100)" class="sheet-input py-1.5 rounded hover:border-dnd-gold">d100</button>
+            <button type="button" onclick="clearRollLog()" class="sheet-input py-1.5 rounded text-dnd-red hover:border-dnd-red" title="Svuota cronologia"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div id="rollLog" class="flex-1 overflow-y-auto p-3 space-y-2">
+            <p class="text-xs muted-text text-center italic mt-4">Clicca su un tiro o un dado per iniziare.</p>
+        </div>
+    </aside>
+
+    <!-- MODALE 1: URL Ritratto -->
+    <!-- Le finestre modali si aprono e chiudono con openModal() / closeModal() -->
+    <div id="urlModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="sheet-card rounded-xl max-w-sm w-full p-4 shadow-2xl border border-dnd-gold/50 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-fantasy text-sm font-bold accent-title">URL Ritratto Personaggio</h3>
+                <button type="button" onclick="closeUrlModal()" class="muted-text hover:text-dnd-red"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="url" id="portraitUrlInput" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="https://esempio.it/ritratto.png">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeUrlModal()" class="sheet-input px-3 py-1.5 rounded text-xs font-bold">Annulla</button>
+                <button type="button" onclick="savePortraitUrl()" class="bg-dnd-red hover:bg-dnd-darkred text-white px-3 py-1.5 rounded text-xs font-bold">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE 2: Aggiungi / Modifica Oggetto (Inventario) -->
+    <div id="editItemModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="sheet-card rounded-xl max-w-md w-full p-4 shadow-2xl border border-dnd-gold/50 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 id="editItemModalTitle" class="font-fantasy text-sm font-bold accent-title">Modifica Oggetto</h3>
+                <button type="button" onclick="closeEditItemModal()" class="muted-text hover:text-dnd-red"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="editItemMode" value="edit">
+            <input type="hidden" id="editItemOrigCat" value="consumables">
+            <input type="hidden" id="editItemIndex" value="-1">
+            <div class="space-y-2.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold muted-text mb-1">Categoria</label>
+                        <select id="editItemCategory" onchange="toggleEditItemQtyField()" class="sheet-input w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+                            <option value="consumables">Consumabili</option>
+                            <option value="keyItems">Oggetti Chiave</option>
+                        </select>
+                    </div>
+                    <div id="editItemQtyGroup">
+                        <label class="block font-bold muted-text mb-1">Quantità</label>
+                        <input type="number" min="0" id="editItemQty" value="1" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Nome *</label>
+                    <input type="text" id="editItemName" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="Es. Pozione di Guarigione">
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Descrizione breve (sempre visibile)</label>
+                    <input type="text" id="editItemShortDesc" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="Sintesi rapida (es. Cura 2d4+2 PF)">
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Descrizione completa (nell'accordion)</label>
+                    <textarea id="editItemDescription" rows="6" class="sheet-input w-full rounded-lg px-3 py-2 text-xs leading-relaxed" placeholder="Dettagli completi, regole, proprietà, storia..."></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeEditItemModal()" class="sheet-input px-3 py-1.5 rounded text-xs font-bold">Annulla</button>
+                <button type="button" onclick="saveEditItemModal()" class="bg-dnd-red hover:bg-dnd-darkred text-white px-3 py-1.5 rounded text-xs font-bold">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE 3: Modifica Dettagli / Tiri Azione -->
+    <div id="actionRollModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="sheet-card rounded-xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-4 shadow-2xl border border-dnd-gold/50 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-fantasy text-sm font-bold accent-title">Dettagli Azione</h3>
+                <button type="button" onclick="closeActionRollModal()" class="muted-text hover:text-dnd-red"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="actionRollKey" value="actions">
+            <input type="hidden" id="actionRollIndex" value="0">
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold muted-text mb-1">Bonus per Colpire (es. +6)</label>
+                    <input type="text" id="actionRollHit" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="+6">
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Formula Danno (es. 1d8+4)</label>
+                    <input type="text" id="actionRollDmg" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="1d8+4">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold muted-text mb-1">Numero utilizzi</label>
+                        <input type="number" min="0" max="99" id="actionUses" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="Nessuno">
+                    </div>
+                    <div>
+                        <label class="block font-bold muted-text mb-1">Ricarica</label>
+                        <select id="actionRecharge" class="sheet-input w-full rounded-lg px-2 py-1.5 text-xs">
+                            <option value="">Nessuna</option>
+                            <option value="short">Riposo breve</option>
+                            <option value="long">Riposo lungo</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Descrizione lunga</label>
+                    <textarea id="actionFullDesc" rows="5" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs leading-relaxed"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeActionRollModal()" class="sheet-input px-3 py-1.5 rounded text-xs font-bold">Annulla</button>
+                <button type="button" onclick="saveActionRolls()" class="bg-dnd-red hover:bg-dnd-darkred text-white px-3 py-1.5 rounded text-xs font-bold">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE 4: Aggiungi / Modifica Voce Build -->
+    <div id="buildModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="sheet-card rounded-xl max-w-md w-full p-4 shadow-2xl border border-dnd-gold/50 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 id="buildModalTitle" class="font-fantasy text-sm font-bold accent-title">Modifica Build</h3>
+                <button type="button" onclick="closeBuildModal()" class="muted-text hover:text-dnd-red"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="hidden" id="buildModalIndex" value="-1">
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold muted-text mb-1">Nome *</label>
+                    <input type="text" id="buildModalName" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="Es. Giuramento della Devozione">
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Descrizione breve (sempre visibile)</label>
+                    <input type="text" id="buildModalShortDesc" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="Sintesi rapida">
+                </div>
+                <div>
+                    <label class="block font-bold muted-text mb-1">Descrizione estesa (nell'accordion)</label>
+                    <textarea id="buildModalDesc" rows="6" class="sheet-input w-full rounded-lg px-3 py-2 text-xs leading-relaxed" placeholder="Testo completo del privilegio, talento o tratto..."></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeBuildModal()" class="sheet-input px-3 py-1.5 rounded text-xs font-bold">Annulla</button>
+                <button type="button" onclick="saveBuildModal()" class="bg-dnd-red hover:bg-dnd-darkred text-white px-3 py-1.5 rounded text-xs font-bold">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE 5: Reset Personaggio -->
+    <div id="resetModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="sheet-card rounded-xl max-w-sm w-full p-4 shadow-2xl border border-dnd-red/50 space-y-3">
+            <h3 class="font-fantasy text-base font-bold text-dnd-red">Ripristinare Ser Valerius?</h3>
+            <p class="text-xs muted-text">I dati attuali verranno sostituiti con il personaggio di esempio precompilato.</p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeResetModal()" class="sheet-input px-3 py-1.5 rounded text-xs font-bold">Annulla</button>
+                <button type="button" onclick="confirmReset()" class="bg-dnd-red text-white px-3 py-1.5 rounded text-xs font-bold">Conferma</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALE 6: Azioni & Combattimento a tutto schermo (con liste a 2 colonne + D&D 2024 editabili) -->
+    <!-- MODALE: dettagli di un incantesimo -->
+    <div id="spellModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="sheet-card rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 shadow-2xl border border-dnd-gold/50 space-y-3 text-xs">
+            <h3 id="spellModalTitle" class="font-fantasy text-sm font-bold accent-title">Incantesimo</h3>
+            <input type="hidden" id="spellModalIndex" value="0">
+            <div class="grid grid-cols-2 gap-2">
+                <label><span class="block font-bold muted-text mb-1">Per colpire</span><input type="text" id="spellModal-hit" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="+6"></label>
+                <label><span class="block font-bold muted-text mb-1">Danno o cura</span><input type="text" id="spellModal-dmg" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs" placeholder="3d6"></label>
+            </div>
+            <label class="block"><span class="block font-bold muted-text mb-1">Tiro salvezza del bersaglio</span>
+                <select id="spellModal-save" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs"><option value="">Nessuno</option><option value="FOR">FOR</option><option value="DES">DES</option><option value="COS">COS</option><option value="INT">INT</option><option value="SAG">SAG</option><option value="CAR">CAR</option></select></label>
+            <fieldset>
+                <legend class="block font-bold muted-text mb-1">Componenti</legend>
+                <div class="flex gap-4 font-bold">
+                    <label><input type="checkbox" id="spellModal-v"> V</label>
+                    <label><input type="checkbox" id="spellModal-s"> S</label>
+                    <label><input type="checkbox" id="spellModal-m"> M</label>
+                </div>
+            </fieldset>
+            <label class="block"><span class="block font-bold muted-text mb-1">Materiale (se M)</span><input type="text" id="spellModal-material" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs"></label>
+            <label class="block"><span class="block font-bold muted-text mb-1">Descrizione estesa</span><textarea id="spellModal-fullDesc" rows="6" class="sheet-input w-full rounded-lg px-3 py-1.5 text-xs leading-relaxed"></textarea></label>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('spellModal')" class="sheet-input px-3 py-1.5 rounded font-bold">Annulla</button>
+                <button type="button" onclick="saveSpellModal()" class="bg-dnd-red hover:bg-dnd-darkred text-white px-3 py-1.5 rounded font-bold">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista espansa: toggleActionsFullscreen() vi sposta il blocco azioni e poi lo rimette a posto -->
+    <div id="actionsFullscreen" class="fixed inset-0 hidden overflow-y-auto" style="z-index:45">
+        <div class="sheet-card sticky top-0 z-10 border-x-0 border-t-0 px-3 py-2 flex items-center gap-2">
+            <h2 class="font-fantasy text-base font-bold accent-title mr-auto">Azioni &amp; Combattimento</h2>
+            <button type="button" onclick="undo()" class="undo-btn sheet-input px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-30" disabled>
+                <i class="fa-solid fa-arrow-rotate-left"></i> Annulla
+            </button>
+            <button type="button" onclick="toggleActionsFullscreen()" class="bg-dnd-red hover:bg-dnd-darkred text-white px-3 py-1.5 rounded-lg text-xs font-bold">
+                <i class="fa-solid fa-compress"></i> Chiudi
+            </button>
+        </div>
+        <div class="max-w-[1440px] mx-auto p-3 pb-10 space-y-4">
+            <div id="actionsFullscreenBody"></div>
+
+            <!-- Azioni magiche: visibile solo se il personaggio ha almeno un incantesimo -->
+            <div id="magicActionsBox" class="hidden rounded-xl p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dnd-border/40 pb-1">
+                    <h3 class="font-fantasy text-sm font-bold accent-title mr-auto"><i class="fa-solid fa-wand-sparkles"></i> Azioni magiche</h3>
+                    <button type="button" onclick="addSpell()" class="text-[10px] font-bold bg-dnd-red/15 text-dnd-red border border-dnd-red/40 hover:bg-dnd-red hover:text-white px-2.5 py-0.5 rounded">+ Aggiungi</button>
+                    <div class="flex items-center gap-2 text-xs">
+                        <span class="muted-text">CD <strong id="magicDC"></strong></span>
+                        <button type="button" onclick="rollSpellAttack()" class="sheet-input rounded px-2 py-0.5 font-bold hover:border-dnd-red">Attacco <span id="magicAttack"></span></button>
+                    </div>
+                </div>
+                <div id="magicSlots" class="flex flex-wrap gap-2"></div>
+                <div id="magicSpells" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Azioni standard D&D 2024 (editabili) -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between border-b border-dnd-border/40 pb-1">
+                    <h3 class="font-fantasy text-sm font-bold accent-title">Azioni standard (D&amp;D 2024)</h3>
+                    <button type="button" onclick="addStdAction('standard')" class="text-[10px] font-bold bg-dnd-red/15 text-dnd-red border border-dnd-red/40 hover:bg-dnd-red hover:text-white px-2.5 py-0.5 rounded transition">
+                        <i class="fa-solid fa-plus"></i> Aggiungi
+                    </button>
+                </div>
+                <div id="stdActions2024List" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Manovre e altro D&D 2024 (editabili) -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between border-b border-dnd-border/40 pb-1">
+                    <h3 class="font-fantasy text-sm font-bold accent-title">Manovre e altro (D&amp;D 2024)</h3>
+                    <button type="button" onclick="addStdAction('maneuvers')" class="text-[10px] font-bold bg-dnd-red/15 text-dnd-red border border-dnd-red/40 hover:bg-dnd-red hover:text-white px-2.5 py-0.5 rounded transition">
+                        <i class="fa-solid fa-plus"></i> Aggiungi
+                    </button>
+                </div>
+                <div id="stdManeuvers2024List" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Combo: testo libero del giocatore, salvato insieme al personaggio -->
+            <div class="rounded-xl border border-dnd-gold/40 bg-dnd-gold/5 p-3 space-y-2">
+                <h3 class="font-fantasy text-sm font-bold accent-title"><i class="fa-solid fa-link"></i> Combo</h3>
+                <textarea data-bind="combos" rows="8" aria-label="Combo" class="sheet-input w-full rounded-lg p-3 text-xs sm:text-sm leading-relaxed resize-y" placeholder="Es. Occhi su di me + Contrattacco..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <!-- Guida a tutto schermo: indice e spiegazioni, sezione per sezione -->
+    <div id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+        <div class="help-bar sheet-card">
+            <h2 id="helpTitle" class="font-fantasy accent-title">Guida alla scheda</h2>
+            <button type="button" id="helpCloseBtn" onclick="closeHelp()" class="sheet-input">✕ Chiudi</button>
+        </div>
+        <div class="help-body">
+            <nav aria-label="Indice della guida">
+                <a href="#guida-panoramica">Come funziona</a>
+                <a href="#guida-barra">Barra in alto</a>
+                <a href="#guida-sinistra">Colonna del personaggio</a>
+                <a href="#guida-statistiche">Statistiche di combattimento</a>
+                <a href="#guida-azioni">Scheda «Azioni & Combattimento»</a>
+                <a href="#guida-abilita">Scheda «Abilità»</a>
+                <a href="#guida-incantesimi">Scheda «Incantesimi»</a>
+                <a href="#guida-inventario">Scheda «Inventario»</a>
+                <a href="#guida-build">Scheda «Build & Note»</a>
+                <a href="#guida-dadi">Registro dei dadi</a>
+            </nav>
+            <section id="guida-panoramica">
+                <h3 class="font-fantasy accent-title">Come funziona</h3>
+                <h4>Salvataggio</h4>
+                <ul>
+                    <li>Ogni modifica si salva da sola in questo browser, su questo dispositivo.</li>
+                    <li>Cancellando i dati del browser perdi la scheda: esporta spesso un file di riserva.</li>
+                    <li>Se compare «Spazio locale pieno», usa un ritratto più leggero.</li>
+                </ul>
+                <h4>Schermo e connessione</h4>
+                <ul>
+                    <li>Su schermi larghi tutto sta in una schermata; su quelli stretti si scorre.</li>
+                    <li>Al primo avvio serve internet per grafica e icone; l’app installata poi le conserva per l’uso offline.</li>
+                </ul>
+            </section>
+            <section id="guida-barra">
+                <h3 class="font-fantasy accent-title">Barra in alto</h3>
+                <h4>Dati del personaggio</h4>
+                <ul>
+                    <li>Nome, classe e livello (1–20). Il livello aggiorna bonus di competenza e tiri.</li>
+                    <li>Razza e background compaiono solo se lo schermo è abbastanza largo.</li>
+                    <li><b>Comp.</b> è il bonus di competenza, calcolato da solo.</li>
+                </ul>
+                <h4>Ispirazione</h4>
+                <ul>
+                    <li>Tocca una delle 4 stelle per impostare i punti. Ritocca l’ultima accesa per toglierne uno.</li>
+                </ul>
+                <h4>Riposi</h4>
+                <ul>
+                    <li><b>B, riposo breve:</b> ricarica le capacità «brevi», spende un Dado Vita (se ne hai) e cura il tiro più il modificatore di Costituzione, almeno 1 PF. Il dado si spende anche a PF pieni.</li>
+                    <li><b>L, riposo lungo:</b> PF al massimo, PF temporanei a zero, slot e capacità ricaricati, tiri contro la morte azzerati, recupero di metà livello in Dadi Vita (almeno 1).</li>
+                </ul>
+                <h4>Pulsanti</h4>
+                <ul>
+                    <li><b>?</b> apre questa guida; si chiude con «Chiudi» o Esc.</li>
+                    <li><b>Frecce ai quattro angoli:</b> entra ed esce dallo schermo intero. Alcuni iPhone non lo permettono.</li>
+                    <li><b>Pergamena / luna:</b> cambia tema.</li>
+                    <li><b>Freccia in giù:</b> esporta il personaggio in un file JSON.</li>
+                    <li><b>Freccia in su:</b> importa un JSON e sostituisce il personaggio attuale.</li>
+                    <li><b>Freccia circolare rossa:</b> carica il personaggio di esempio, dopo conferma.</li>
+                    <li><b>Dadi:</b> apre il registro dei tiri.</li>
+                    <li><b>Annulla:</b> torna indietro fino a 30 modifiche. Il testo scritto senza lunghe pause conta come una sola.</li>
+                </ul>
+            </section>
+            <section id="guida-sinistra">
+                <h3 class="font-fantasy accent-title">Colonna del personaggio</h3>
+                <h4>Ritratto</h4>
+                <ul>
+                    <li><b>File</b> carica un’immagine, <b>URL</b> usa un indirizzo web, il cestino la rimuove.</li>
+                    <li>Con il mouse, i pulsanti compaiono passando sopra il riquadro.</li>
+                </ul>
+                <h4>Caratteristiche e tiri salvezza</h4>
+                <ul>
+                    <li>Scrivi il punteggio (1–30) in alto nel riquadro.</li>
+                    <li>Il numero grande è il modificatore: toccalo per tirare la prova.</li>
+                    <li><b>TS</b> con pallino attiva la competenza; il numero a destra tira il tiro salvezza.</li>
+                </ul>
+            </section>
+            <section id="guida-statistiche">
+                <h3 class="font-fantasy accent-title">Statistiche di combattimento</h3>
+                <h4>CA, iniziativa e velocità</h4>
+                <ul>
+                    <li>CA e velocità si scrivono a mano.</li>
+                    <li>Toccando <b>Iniz.</b> tiri l’iniziativa (d20 + Destrezza).</li>
+                </ul>
+                <h4>Punti ferita</h4>
+                <ul>
+                    <li>I campi sono PF attuali, massimi e temporanei.</li>
+                    <li>Scrivi una quantità nel campo piccolo e premi <b>−</b> per i danni (prima sui temporanei) o <b>+</b> per curare.</li>
+                    <li>La barra è verde sopra il 50%, ambra sopra il 25%, poi rossa.</li>
+                </ul>
+                <h4>Dadi Vita e morte</h4>
+                <ul>
+                    <li>Dadi Vita: quelli rimasti e il totale, scritto come <b>5d10</b>.</li>
+                    <li>Morte: segna a mano fino a 3 successi e 3 fallimenti.</li>
+                </ul>
+            </section>
+            <section id="guida-azioni">
+                <h3 class="font-fantasy accent-title">Scheda «Azioni & Combattimento»</h3>
+                <h4>I quattro riquadri</h4>
+                <ul>
+                    <li><b>Azioni:</b> richiedono l’Azione.</li>
+                    <li><b>Azioni bonus:</b> richiedono l’Azione Bonus.</li>
+                    <li><b>Reazioni:</b> rispondono a un evento.</li>
+                    <li><b>Effetti passivi:</b> sempre attivi; in alto vedi Percezione, Indagare e Intuizione passive.</li>
+                </ul>
+                <h4>Usare una voce</h4>
+                <ul>
+                    <li>Nome e descrizione breve si modificano direttamente. <b>Aggiungi</b> crea una voce.</li>
+                    <li>Il pulsante con il dado tira per colpire; quello del danno tira la formula.</li>
+                    <li><b>Utilizzi</b> ne consuma uno; la freccia accanto lo recupera.</li>
+                    <li><b>Dettagli</b> apre il testo completo.</li>
+                </ul>
+                <h4>Modificare una voce</h4>
+                <ul>
+                    <li>La matita apre bonus per colpire, formula, numero di utilizzi, ricarica e descrizione lunga; il cestino elimina.</li>
+                    <li>Le formule valide sono come <b>1d8+4</b> o <b>2d6</b>, con un solo tipo di dado.</li>
+                </ul>
+                <h4>Vista a tutto schermo</h4>
+                <ul>
+                    <li>L’icona accanto al nome della scheda allarga le azioni e mostra azioni standard e manovre 2024, modificabili.</li>
+                    <li><b>Azioni magiche</b> compare solo se hai incantesimi: mostra CD, attacco, slot (toccali per usarli) e incantesimi, modificabili anche da qui.</li>
+                    <li><b>Combo</b>, in fondo, è uno spazio libero che si salva con il personaggio.</li>
+                    <li><b>Chiudi</b> torna indietro.</li>
+                </ul>
+            </section>
+            <section id="guida-abilita">
+                <h3 class="font-fantasy accent-title">Scheda «Abilità»</h3>
+                <h4>Competenza e tiri</h4>
+                <ul>
+                    <li>Tocca il simbolo per passare tra nessuna, competenza e maestria.</li>
+                    <li>Tocca il numero per tirare la prova.</li>
+                </ul>
+            </section>
+            <section id="guida-incantesimi">
+                <h3 class="font-fantasy accent-title">Scheda «Incantesimi»</h3>
+                <h4>Valori magici</h4>
+                <ul>
+                    <li>Scegli INT, SAG o CAR: CD e attacco si calcolano da soli.</li>
+                    <li>Tocca <b>Attacco Magico</b> per tirare.</li>
+                </ul>
+                <h4>Slot</h4>
+                <ul>
+                    <li>Per ogni livello scrivi il massimo (0–9).</li>
+                    <li>Pallino pieno = disponibile: toccalo per usarlo. Tocca un pallino vuoto per recuperarlo.</li>
+                </ul>
+                <h4>Elenco</h4>
+                <ul>
+                    <li>Filtra per livello; <b>+ Aggiungi</b> crea un incantesimo (di 1° se non c’è un filtro).</li>
+                    <li>Il segnalibro indica se è preparato. Nome, livello e descrizione breve si modificano direttamente; il cestino elimina.</li>
+                    <li>La matita apre per colpire, danno, tiro salvezza, componenti (V, S, M) e descrizione estesa, che leggi con <b>Dettagli</b>.</li>
+                </ul>
+            </section>
+            <section id="guida-inventario">
+                <h3 class="font-fantasy accent-title">Scheda «Inventario»</h3>
+                <h4>Monete</h4>
+                <ul>
+                    <li>MR rame, MA argento, ME electrum, MO oro, MP platino. Non c’è conversione automatica.</li>
+                </ul>
+                <h4>Consumabili e oggetti chiave</h4>
+                <ul>
+                    <li><b>Aggiungi</b> apre la finestra dell’oggetto; il nome è obbligatorio.</li>
+                    <li>Tocca il nome per leggere la descrizione; matita e cestino modificano o eliminano.</li>
+                    <li>Nei consumabili <b>−</b> e <b>+</b> cambiano la quantità.</li>
+                    <li>Cambiando categoria in modifica, l’oggetto si sposta.</li>
+                </ul>
+            </section>
+            <section id="guida-build">
+                <h3 class="font-fantasy accent-title">Scheda «Build & Note»</h3>
+                <h4>Build</h4>
+                <ul>
+                    <li>Elenco di privilegi, talenti e tratti, con sintesi e testo completo.</li>
+                </ul>
+                <h4>Note di sessione</h4>
+                <ul>
+                    <li>Spazio libero per PNG, missioni e indizi.</li>
+                </ul>
+            </section>
+            <section id="guida-dadi">
+                <h3 class="font-fantasy accent-title">Registro dei dadi</h3>
+                <h4>Modalità</h4>
+                <ul>
+                    <li><b>Norm.</b>, <b>Vant.</b> e <b>Svant.</b> valgono per tutti i d20 finché non cambi.</li>
+                </ul>
+                <h4>Dadi e risultati</h4>
+                <ul>
+                    <li>Puoi tirare d4, d6, d8, d10, d12, d20 e d100.</li>
+                    <li>Un 20 naturale è dorato, un 1 naturale è rosso.</li>
+                    <li>Il cestino svuota il registro, che non viene salvato alla chiusura della pagina.</li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <!-- Messaggio temporaneo gestito da showToast() -->
+    <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-gray-900 text-white border border-dnd-gold/50 px-4 py-1.5 rounded-full text-xs font-semibold shadow-xl z-50 hidden items-center gap-2">
+        <i class="fa-solid fa-circle-info text-dnd-gold"></i>
+        <span id="toastMsg">Messaggio</span>
+    </div>
+
+    <script>
+
+        /* =====================================================
+           COSTANTI DI GIOCO: dati fissi usati da tutta la scheda
+           ===================================================== */
+
+        // Le 6 caratteristiche: id interno, nome e sigla.
+        const ABILITIES = [
+            { id: 'str', name: 'Forza', abbr: 'FOR' },
+            { id: 'dex', name: 'Destrezza', abbr: 'DES' },
+            { id: 'con', name: 'Costituzione', abbr: 'COS' },
+            { id: 'int', name: 'Intelligenza', abbr: 'INT' },
+            { id: 'wis', name: 'Saggezza', abbr: 'SAG' },
+            { id: 'cha', name: 'Carisma', abbr: 'CAR' }
+        ];
+
+        // Le 18 abilità, ognuna con la caratteristica da cui dipende.
+        const SKILLS = [
+            { id: 'acrobatics', name: 'Acrobazia', ab: 'dex' },
+            { id: 'animal', name: 'Addestrare Animali', ab: 'wis' },
+            { id: 'arcana', name: 'Arcano', ab: 'int' },
+            { id: 'athletics', name: 'Atletica', ab: 'str' },
+            { id: 'stealth', name: 'Furtività', ab: 'dex' },
+            { id: 'investigation', name: 'Indagare', ab: 'int' },
+            { id: 'deception', name: 'Inganno', ab: 'cha' },
+            { id: 'intimidation', name: 'Intimidire', ab: 'cha' },
+            { id: 'entertainment', name: 'Intrattenere', ab: 'cha' },
+            { id: 'insight', name: 'Intuizione', ab: 'wis' },
+            { id: 'medicine', name: 'Medicina', ab: 'wis' },
+            { id: 'nature', name: 'Natura', ab: 'int' },
+            { id: 'perception', name: 'Percezione', ab: 'wis' },
+            { id: 'persuasion', name: 'Persuasione', ab: 'cha' },
+            { id: 'sleight', name: 'Rapidità di Mano', ab: 'dex' },
+            { id: 'religion', name: 'Religione', ab: 'int' },
+            { id: 'survival', name: 'Sopravvivenza', ab: 'wis' },
+            { id: 'history', name: 'Storia', ab: 'int' }
+        ];
+
+        // Azioni standard e manovre D&D 2024 di partenza (poi modificabili).
+        const DEFAULT_STD_ACTIONS_2024 = {
+            standard: [
+                { name: 'Attacco', desc: 'Attacchi con un’arma o effettui un Colpo senz’armi (afferrare, spingere o danno).' },
+                { name: 'Magia', desc: 'Lanci un incantesimo (1 azione), usi un oggetto magico o una capacità magica.' },
+                { name: 'Scatto', desc: 'Ottieni movimento extra pari alla tua Velocità per il resto del turno.' },
+                { name: 'Disimpegno', desc: 'Il tuo movimento non provoca Attacchi di Opportunità per il resto del turno.' },
+                { name: 'Schivata', desc: 'Fino al prossimo turno: svantaggio agli attacchi contro di te e vantaggio ai TS su Destrezza.' },
+                { name: 'Aiuto', desc: 'Dai vantaggio alla prossima prova di un alleato o al suo prossimo attacco contro un nemico entro 1,5 m.' },
+                { name: 'Nascondersi', desc: 'Prova di Destrezza (Furtività) CD 15 per ottenere la condizione Invisibile finché non vieni scoperto.' },
+                { name: 'Influenza', desc: 'Prova di Carisma o Saggezza (Inganno, Intimidire, Intrattenere, Persuasione o Addestrare Animali) per influenzare una creatura.' },
+                { name: 'Preparare', desc: 'Scegli un innesco e un’azione o movimento che eseguirai con la tua Reazione.' },
+                { name: 'Cercare', desc: 'Prova di Saggezza (Intuizione, Medicina, Percezione o Sopravvivenza) per notare qualcosa.' },
+                { name: 'Studiare', desc: 'Prova di Intelligenza (Arcano, Indagare, Natura, Religione o Storia) per ricordare o dedurre informazioni.' },
+                { name: 'Utilizzare', desc: 'Usi un oggetto non magico o un attrezzo che richiede un’azione (es. pozioni, attrezzi da scasso).' }
+            ],
+            maneuvers: [
+                { name: 'Afferrare', desc: 'Opzione del Colpo senz’armi: il bersaglio supera un TS su FOR o DES (CD 8 + mod FOR + Comp.) o è Afferrato.' },
+                { name: 'Spingere', desc: 'Opzione del Colpo senz’armi: TS su FOR o DES (CD 8 + mod FOR + Comp.) per spingere di 1,5 m o buttare Prono.' },
+                { name: 'Armi leggere / Due armi', desc: 'Dopo un attacco con un’arma Leggera, effettui un attacco extra con un’altra arma Leggera (Azione Bonus, senza mod caratteristica ai danni).' },
+                { name: 'Attacco di opportunità', desc: 'Reazione: quando una creatura che vedi lascia la tua portata, effettui un attacco in mischia o un Colpo senz’armi.' },
+                { name: 'Rialzarsi', desc: 'Per terminare la condizione Prono spendi un ammontare di movimento pari a metà della tua Velocità.' }
+            ]
+        };
+
+        // Personaggio di esempio, usato al primo avvio e al ripristino.
+        const DEFAULT_CHARACTER = {
+            name: 'Ser Valerius',
+            class: 'Paladino',
+            level: 3,
+            race: 'Umano',
+            background: 'Nobile',
+            ac: 18,
+            speed: '9m',
+            inspiration: 2,
+            portrait: '',
+            hp: { max: 28, current: 28, temp: 0 },
+            hitDice: { current: 3, total: '3d10' },
+            deathSaves: { success: [false, false, false], fail: [false, false, false] },
+            scores: { str: 16, dex: 10, con: 14, int: 10, wis: 12, cha: 15 },
+            saves: { str: false, dex: false, con: false, int: false, wis: true, cha: true },
+            skills: { athletics: 1, persuasion: 1, religion: 1, intimidation: 1, insight: 2 },
+            actions: [
+                { name: 'Spada Lunga +1', hit: '+6', dmg: '1d8+4', desc: 'Tagliente, versatile (1d10)', fullDesc: 'Arma magica +1. Maestria d’arma (2024): Sap (Indebolire) — impone svantaggio al prossimo tiro per colpire del bersaglio.', uses: 0, used: 0, recharge: '' },
+                { name: 'Giavellotto', hit: '+5', dmg: '1d6+3', desc: 'Lancio 9/36m, perforante', fullDesc: 'Maestria d’arma (2024): Slow (Rallentare) — riduce la velocità di 3m.', uses: 0, used: 0, recharge: '' },
+                { name: 'Imposizione delle Mani', hit: '', dmg: '', desc: 'Riserva 15 PF: cura o rimuove veleno', fullDesc: 'Azione Bonus (D&D 2024): spendi PF dalla tua riserva (5 × livello Paladino) per curare una creatura toccata o rimuovere la condizione Avvelenato (costo 5 PF).', uses: 15, used: 0, recharge: 'long' }
+            ],
+            bonusActions: [
+                { name: 'Scudo della Fede', hit: '', dmg: '', desc: 'Slot 1°: +2 CA (Conc., 10 min)', fullDesc: 'Un campo luccicante circonda una creatura entro 18m conferendole +2 alla Classe Armatura.', uses: 0, used: 0, recharge: '' },
+                { name: 'Punizione Divina', hit: '', dmg: '2d8', desc: 'Slot 1°: dopo aver colpito (+danni radiosi)', fullDesc: 'D&D 2024: Azione Bonus subito dopo aver colpito con un attacco in mischia o Colpo senz’armi. Infligge 2d8 danni radiosi extra (+1d8 contro immondi/non morti).', uses: 0, used: 0, recharge: '' }
+            ],
+            reactions: [
+                { name: 'Attacco di Opportunità', hit: '+6', dmg: '1d8+4', desc: 'Quando un nemico esce dalla portata', fullDesc: 'Effettui un singolo attacco in mischia con la Spada Lunga +1 contro la creatura che si allontana.', uses: 0, used: 0, recharge: '' },
+                { name: 'Protezione (Scudo)', hit: '', dmg: '', desc: 'Imponi svantaggio a un attacco vicino', fullDesc: 'Richiede uno scudo equipaggiato e un alleato entro 1,5m da te.', uses: 0, used: 0, recharge: '' }
+            ],
+            passives: [
+                { name: 'Stile: Difesa', hit: '', dmg: '', desc: '+1 CA finché indossi un’armatura', fullDesc: 'Bonus già incluso nel valore totale di CA della scheda.', uses: 0, used: 0, recharge: '' },
+                { name: 'Salute Divina', hit: '', dmg: '', desc: 'Immunità totale alle malattie', fullDesc: 'La magia divina che scorre in te ti rende immune a qualsiasi malattia.', uses: 0, used: 0, recharge: '' },
+                { name: 'Senso Divino', hit: '', dmg: '', desc: 'Percepisci celestiali, immondi e non morti', fullDesc: 'Per 10 minuti rilevi la posizione di celestiali, immondi e non morti entro 18m.', uses: 3, used: 0, recharge: 'short' }
+            ],
+            standardActions2024: DEFAULT_STD_ACTIONS_2024,
+            spellAbility: 'cha',
+            spellSlots: {
+                1: { max: 3, used: 0 }, 2: { max: 0, used: 0 }, 3: { max: 0, used: 0 },
+                4: { max: 0, used: 0 }, 5: { max: 0, used: 0 }, 6: { max: 0, used: 0 },
+                7: { max: 0, used: 0 }, 8: { max: 0, used: 0 }, 9: { max: 0, used: 0 }
+            },
+            spells: [
+                { name: 'Benedizione', level: 1, prepared: true, desc: '3 creature sommano 1d4 a tiri per colpire e TS' },
+                { name: 'Cura Ferite', level: 1, prepared: true, desc: 'Tocco: cura 2d8 + mod incantatore PF' },
+                { name: 'Scudo della Fede', level: 1, prepared: true, desc: 'Azione bonus: +2 CA a una creatura' }
+            ],
+            coins: { cp: 20, sp: 15, ep: 0, gp: 85, pp: 0 },
+            consumables: [
+                { name: 'Pozione di Guarigione', qty: 2, shortDesc: 'Cura 2d4+2 PF', description: 'In D&D 2024 bere o somministrare una pozione di guarigione richiede un’Azione Bonus (o Azione). Recuperi 2d4 + 2 PF.' },
+                { name: 'Razioni da viaggio', qty: 5, shortDesc: 'Viveri per 1 giorno', description: 'Carne essiccata, frutta secca, gallette e formaggio stagionato sufficienti per un giorno di marcia.' },
+                { name: 'Torcia', qty: 4, shortDesc: 'Luce 6m/6m per 1 ora', description: 'Fornisce luce intensa in un raggio di 6 metri e luce fioca per altri 6 metri. Se usata come arma improvvisata infligge 1 danno da fuoco.' }
+            ],
+            keyItems: [
+                { name: 'Simbolo Sacro di Tyr', shortDesc: 'Medaglione d’argento (Focus)', description: 'Focus da incantatore per gli incantesimi da Paladino raffigurante una bilancia poggiata su un martello da guerra.' },
+                { name: 'Sigillo dell’Ordine', shortDesc: 'Anello cavalleresco', description: 'Attesta il grado di Cavaliere della Devozione e garantisce accesso alle guarnigioni alleate.' },
+                { name: 'Lettera del Borgomastro', shortDesc: 'Incarico rovine a nord', description: 'Pergamena sigillata con l’incarico ufficiale di indagare sulle rovine a nord di Neverwinter.' }
+            ],
+            build: [
+                { name: 'Giuramento della Devozione', shortDesc: 'Sottoclasse Paladino (Lv. 3)', description: 'Hai giurato di difendere la giustizia e l’ordine. Accesso ad Arma Sacra e agli incantesimi del Giuramento.' },
+                { name: 'Incanalare Divinità', shortDesc: 'Arma Sacra / Senso Divino', description: 'Azione Bonus (Arma Sacra): sommi il mod di Carisma ai tiri per colpire con l’arma scelta per 10 minuti ed emani luce intensa per 6m.' }
+            ],
+            notes: 'Sessione 4: Indagare sulle rovine a nord di Neverwinter.',
+            combos: ''
+        };
+
+        // Chiave di localStorage per i dati della scheda.
+        const STORAGE_KEY = 'dnd5e_tablet_sheet_v3';
+
+        // Chiave di localStorage per il tema scelto.
+        const THEME_KEY = 'dnd5e_sheet_theme_v1';
+
+        /* =====================================================
+           STATO: variabili che cambiano durante l’uso
+           ===================================================== */
+
+        // Il personaggio attuale: ogni modifica passa da qui.
+        let character = {};
+
+        // Modalità dei d20: normale, vantaggio o svantaggio.
+        let rollMode = 'normal';
+
+        // Timer che nasconde il messaggio temporaneo.
+        let toastTimer = null;
+
+        // Fotografie precedenti della scheda (massimo 30).
+        const undoStack = [];
+
+        // Ultimo stato salvato, in formato testo.
+        let lastState = null;
+
+        // Vero mentre più salvataggi appartengono alla stessa azione.
+        let sameAction = false;
+
+        // Campo in cui si sta scrivendo.
+        let typingPath = null;
+
+        // Dopo 1,5 s di pausa la digitazione è considerata conclusa.
+        let typingTimer = null;
+
+        // Incantesimi con la descrizione estesa aperta.
+        const openSpells = new WeakSet();
+
+        /* =====================================================
+           UTILITÀ: piccole funzioni riutilizzate ovunque
+           ===================================================== */
+
+        // Scorciatoia per trovare un elemento tramite id.
+        const byId = (id) => document.getElementById(id);
+
+        // Copia profonda di dati semplici.
+        const clone = (data) => JSON.parse(JSON.stringify(data));
+
+        // Copia nuova del personaggio di esempio.
+        const cloneDefault = () => clone(DEFAULT_CHARACTER);
+
+        // Modificatore di una caratteristica: (punteggio - 10) / 2 per difetto.
+        const getMod = (score) => Math.floor(((parseInt(score, 10) || 10) - 10) / 2);
+
+        // Aggiunge il + ai numeri non negativi.
+        const fmtMod = (mod) => (mod >= 0 ? `+${mod}` : `${mod}`);
+
+        // Bonus di competenza in base al livello (da +2 a +6).
+        const getProfBonus = (level) => Math.ceil(Math.max(1, Math.min(20, parseInt(level, 10) || 1)) / 4) + 1;
+
+        // Numero casuale da 1 al numero di facce.
+        const rollDie = (sides) => Math.floor(Math.random() * sides) + 1;
+
+        // Neutralizza i caratteri speciali prima di inserire testo nell’HTML.
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Come escapeHtml, per i valori degli attributi.
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/`/g, '&#96;');
+        }
+
+        // Per il testo dentro un onclick: protegge anche apostrofi e barre.
+        function escapeJs(str) {
+            return escapeAttr(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' '));
+        }
+
+        // Legge un valore annidato, per esempio "hp.max".
+        function getByPath(obj, path) {
+            return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : ''), obj);
+        }
+
+        // Scrive un valore annidato, creando i livelli mancanti.
+        function setByPath(obj, path, value) {
+            const parts = path.split('.');
+            let cur = obj;
+            for (let i = 0; i < parts.length - 1; i++) {
+                if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
+                cur = cur[parts[i]];
+            }
+            cur[parts[parts.length - 1]] = value;
+        }
+
+        /* =====================================================
+           DATI: validazione, salvataggio e annullamento
+           ===================================================== */
+
+        // Controlla dati salvati o importati, corregge i valori fuori limite e converte i formati vecchi.
+        function normalizeCharacterData(raw) {
+            const base = cloneDefault();
+            if (!raw || typeof raw !== 'object') return base;
+
+            const out = cloneDefault();
+            out.name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : base.name;
+            out.class = typeof raw.class === 'string' ? raw.class : base.class;
+            out.level = Math.max(1, Math.min(20, parseInt(raw.level, 10) || base.level));
+            out.race = typeof raw.race === 'string' ? raw.race : '';
+            out.background = typeof raw.background === 'string' ? raw.background : '';
+            out.ac = parseInt(raw.ac, 10);
+            if (isNaN(out.ac)) out.ac = base.ac;
+            out.speed = typeof raw.speed === 'string' && raw.speed.trim() ? raw.speed : base.speed;
+
+            if (typeof raw.inspiration === 'boolean') out.inspiration = raw.inspiration ? 1 : 0;
+            else out.inspiration = Math.max(0, Math.min(4, parseInt(raw.inspiration, 10) || 0));
+
+            out.portrait = typeof raw.portrait === 'string' ? raw.portrait : '';
+
+            // PF
+            const hp = raw.hp && typeof raw.hp === 'object' ? raw.hp : {};
+            out.hp.max = Math.max(1, parseInt(hp.max, 10) || base.hp.max);
+            out.hp.current = parseInt(hp.current, 10);
+            if (isNaN(out.hp.current)) out.hp.current = out.hp.max;
+            out.hp.current = Math.max(0, out.hp.current);
+            out.hp.temp = Math.max(0, parseInt(hp.temp, 10) || 0);
+
+            // Dadi Vita
+            const hd = raw.hitDice && typeof raw.hitDice === 'object' ? raw.hitDice : {};
+            out.hitDice.current = parseInt(hd.current, 10);
+            if (isNaN(out.hitDice.current)) out.hitDice.current = out.level;
+            out.hitDice.current = Math.max(0, out.hitDice.current);
+            out.hitDice.total = typeof hd.total === 'string' && hd.total.trim()
+                ? hd.total.trim()
+                : `${out.level}${hd.die || 'd8'}`;
+
+            // Tiri salvezza contro la morte
+            const ds = raw.deathSaves && typeof raw.deathSaves === 'object' ? raw.deathSaves : {};
+            if (Array.isArray(ds.success)) out.deathSaves.success = [0, 1, 2].map(i => Boolean(ds.success[i]));
+            else if (typeof ds.successes === 'number') out.deathSaves.success = [0, 1, 2].map(i => i < ds.successes);
+            if (Array.isArray(ds.fail)) out.deathSaves.fail = [0, 1, 2].map(i => Boolean(ds.fail[i]));
+            else if (typeof ds.failures === 'number') out.deathSaves.fail = [0, 1, 2].map(i => i < ds.failures);
+
+            // Caratteristiche (supporta scores e stats)
+            const statsMap = { STR: 'str', DEX: 'dex', CON: 'con', INT: 'int', WIS: 'wis', CHA: 'cha' };
+            ABILITIES.forEach(ab => {
+                let score = raw.scores?.[ab.id];
+                let saveProf = raw.saves?.[ab.id];
+                const upperKey = Object.keys(statsMap).find(k => statsMap[k] === ab.id);
+                if (raw.stats && upperKey && raw.stats[upperKey]) {
+                    if (score === undefined) score = raw.stats[upperKey].score;
+                    if (saveProf === undefined) saveProf = raw.stats[upperKey].saveProf;
+                }
+                const parsedScore = parseInt(score, 10);
+                out.scores[ab.id] = isNaN(parsedScore) ? 10 : Math.max(1, Math.min(30, parsedScore));
+                out.saves[ab.id] = Boolean(saveProf);
+            });
+
+            // Abilità (supporta 0/1/2 e stringhe 'none'|'prof'|'expertise')
+            const skillAliases = { animalHandling: 'animal', sleightOfHand: 'sleight' };
+            SKILLS.forEach(sk => {
+                let val = raw.skills?.[sk.id];
+                if (val === undefined) {
+                    const alias = Object.keys(skillAliases).find(k => skillAliases[k] === sk.id);
+                    if (alias && raw.skills) val = raw.skills[alias];
+                }
+                if (val === 'expertise') out.skills[sk.id] = 2;
+                else if (val === 'prof' || val === true) out.skills[sk.id] = 1;
+                else out.skills[sk.id] = Math.max(0, Math.min(2, parseInt(val, 10) || 0));
+            });
+
+            // Economia delle azioni
+            ['actions', 'bonusActions', 'reactions', 'passives'].forEach(key => {
+                const arr = Array.isArray(raw[key]) ? raw[key] : [];
+                out[key] = arr.map(item => {
+                    const uses = Math.max(0, parseInt(item?.uses, 10) || 0);
+                    return {
+                        name: typeof item?.name === 'string' ? item.name : 'Voce',
+                        hit: typeof item?.hit === 'string' ? item.hit : (typeof item?.toHit === 'string' ? item.toHit : ''),
+                        dmg: typeof item?.dmg === 'string' ? item.dmg : (typeof item?.damage === 'string' ? item.damage : ''),
+                        desc: typeof item?.desc === 'string' ? item.desc : (typeof item?.description === 'string' ? item.description : ''),
+                        fullDesc: typeof item?.fullDesc === 'string' ? item.fullDesc : '',
+                        uses,
+                        used: Math.max(0, Math.min(uses, parseInt(item?.used, 10) || 0)),
+                        recharge: ['short', 'long'].includes(item?.recharge) ? item.recharge : ''
+                    };
+                });
+            });
+
+            // Azioni standard & Manovre D&D 2024
+            const stdRaw = raw.standardActions2024;
+            if (stdRaw && typeof stdRaw === 'object') {
+                out.standardActions2024 = {
+                    standard: Array.isArray(stdRaw.standard)
+                        ? stdRaw.standard.map(x => ({ name: String(x?.name ?? 'Azione'), desc: String(x?.desc ?? '') }))
+                        : clone(DEFAULT_STD_ACTIONS_2024.standard),
+                    maneuvers: Array.isArray(stdRaw.maneuvers)
+                        ? stdRaw.maneuvers.map(x => ({ name: String(x?.name ?? 'Manovra'), desc: String(x?.desc ?? '') }))
+                        : clone(DEFAULT_STD_ACTIONS_2024.maneuvers)
+                };
+            } else {
+                out.standardActions2024 = clone(DEFAULT_STD_ACTIONS_2024);
+            }
+
+            // Incantesimi
+            const sc = raw.spellcasting && typeof raw.spellcasting === 'object' ? raw.spellcasting : null;
+            const rawSpAb = (raw.spellAbility || sc?.ability || 'cha').toString().toLowerCase();
+            out.spellAbility = ['int', 'wis', 'cha'].includes(rawSpAb) ? rawSpAb : 'cha';
+            for (let l = 1; l <= 9; l++) {
+                const srcSlot = raw.spellSlots?.[l] || sc?.slots?.[String(l)];
+                const maxVal = Math.max(0, Math.min(9, parseInt(srcSlot?.max, 10) || 0));
+                let usedVal = 0;
+                if (srcSlot && typeof srcSlot.used === 'number') usedVal = Math.max(0, Math.min(maxVal, srcSlot.used));
+                else if (srcSlot && typeof srcSlot.current === 'number') usedVal = Math.max(0, Math.min(maxVal, maxVal - srcSlot.current));
+                out.spellSlots[l] = { max: maxVal, used: usedVal };
+            }
+            const spellSrc = Array.isArray(raw.spells) ? raw.spells : (Array.isArray(sc?.spells) ? sc.spells : null);
+            if (spellSrc) {
+                out.spells = spellSrc.map(s => ({
+                    name: typeof s?.name === 'string' ? s.name : 'Incantesimo',
+                    level: Math.max(0, Math.min(9, parseInt(s?.level, 10) || 0)),
+                    prepared: Boolean(s?.prepared),
+                    desc: typeof s?.desc === 'string' ? s.desc : (typeof s?.description === 'string' ? s.description : ''),
+                    fullDesc: typeof s?.fullDesc === 'string' ? s.fullDesc : '',
+                    hit: typeof s?.hit === 'string' ? s.hit : '',
+                    dmg: typeof s?.dmg === 'string' ? s.dmg : '',
+                    save: ['FOR', 'DES', 'COS', 'INT', 'SAG', 'CAR'].includes(s?.save) ? s.save : '',
+                    v: Boolean(s?.v),
+                    s: Boolean(s?.s),
+                    m: Boolean(s?.m),
+                    material: typeof s?.material === 'string' ? s.material : ''
+                }));
+            }
+
+            // Monete
+            const coins = raw.coins && typeof raw.coins === 'object' ? raw.coins : (raw.currency || raw.inventory?.coins || null);
+            if (coins) {
+                ['cp', 'sp', 'ep', 'gp', 'pp'].forEach(k => { out.coins[k] = Math.max(0, parseInt(coins[k], 10) || 0); });
+            }
+
+            // Inventario (Consumabili & Oggetti Chiave)
+            const consSrc = Array.isArray(raw.consumables) ? raw.consumables : (Array.isArray(raw.inventory?.consumables) ? raw.inventory.consumables : null);
+            const keySrc = Array.isArray(raw.keyItems) ? raw.keyItems : (Array.isArray(raw.inventory?.keyItems) ? raw.inventory.keyItems : null);
+            if (consSrc) {
+                out.consumables = consSrc.map(item => ({
+                    name: typeof item?.name === 'string' ? item.name : 'Consumabile',
+                    qty: Math.max(0, parseInt(item?.qty, 10) || 0),
+                    shortDesc: typeof item?.shortDesc === 'string' ? item.shortDesc : '',
+                    description: typeof item?.description === 'string' ? item.description : (typeof item?.desc === 'string' ? item.desc : '')
+                }));
+            }
+            if (keySrc) {
+                out.keyItems = keySrc.map(item => ({
+                    name: typeof item?.name === 'string' ? item.name : 'Oggetto Chiave',
+                    shortDesc: typeof item?.shortDesc === 'string' ? item.shortDesc : '',
+                    description: typeof item?.description === 'string' ? item.description : (typeof item?.desc === 'string' ? item.desc : '')
+                }));
+            }
+
+            // Build (retrocompatibile con features stringa)
+            if (Array.isArray(raw.build)) {
+                out.build = raw.build.map(b => ({
+                    name: typeof b?.name === 'string' ? b.name : 'Privilegio',
+                    shortDesc: typeof b?.shortDesc === 'string' ? b.shortDesc : '',
+                    description: typeof b?.description === 'string' ? b.description : (typeof b?.fullDesc === 'string' ? b.fullDesc : '')
+                }));
+            } else if (typeof raw.features === 'string' && raw.features.trim()) {
+                out.build = raw.features.split('\n').map(line => line.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean).map(line => ({
+                    name: line,
+                    shortDesc: '',
+                    description: ''
+                }));
+            }
+
+            out.notes = typeof raw.notes === 'string' ? raw.notes : '';
+            out.combos = typeof raw.combos === 'string' ? raw.combos : '';
+            return out;
+        }
+
+        // Carica da localStorage; se manca o è corrotto usa l’esempio.
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('dnd5e_tablet_sheet_v2');
+                character = saved ? normalizeCharacterData(JSON.parse(saved)) : cloneDefault();
+            } catch (e) {
+                character = cloneDefault();
+            }
+        }
+
+        // Salva la scheda e la registra nella cronologia.
+        function saveData() {
+            try {
+                const now = JSON.stringify(character);
+                recordHistory(now);
+                localStorage.setItem(STORAGE_KEY, now);
+            } catch (e) {
+                showToast('Spazio locale pieno: impossibile salvare');
+            }
+        }
+
+        // Aggiunge lo stato precedente alla pila, una volta sola per azione.
+        function recordHistory(now) {
+            if (lastState !== null && now !== lastState) {
+                if (!sameAction) {
+                    undoStack.push(lastState);
+                    if (undoStack.length > 30) undoStack.shift();
+                }
+                sameAction = true;
+                setTimeout(() => { sameAction = false; }, 0);
+            }
+            lastState = now;
+            updateUndoButtons();
+        }
+
+        // Attiva o disattiva i tasti Annulla.
+        function updateUndoButtons() {
+            document.querySelectorAll('.undo-btn').forEach(b => { b.disabled = undoStack.length === 0; });
+        }
+
+        // Ripristina l’ultimo stato e ridisegna tutto.
+        function undo() {
+            if (!undoStack.length) return;
+            lastState = undoStack.pop();
+            typingPath = null;
+            character = JSON.parse(lastState);
+            try { localStorage.setItem(STORAGE_KEY, lastState); } catch (e) {}
+            renderAll();
+            updateUndoButtons();
+            showToast('Ultima modifica annullata');
+        }
+
+        /* =====================================================
+           INTERFACCIA GENERALE: campi collegati, ridisegno, schede, finestre e messaggi
+           ===================================================== */
+
+        // Collega ogni campo data-bind al dato corrispondente e salva a ogni modifica.
+        function bindInputs() {
+            document.querySelectorAll('[data-bind]').forEach(el => {
+                const path = el.getAttribute('data-bind');
+                const handler = () => {
+                    const val = el.type === 'number' ? (parseInt(el.value, 10) || 0) : el.value;
+                    setByPath(character, path, val);
+                    if (typingPath === path) sameAction = true;
+                    typingPath = path;
+                    clearTimeout(typingTimer);
+                    typingTimer = setTimeout(() => { typingPath = null; }, 1500);
+                    if (path === 'hp.max' || path === 'hp.current') updateHpBar();
+                    saveData();
+                };
+                el.addEventListener('input', handler);
+                el.addEventListener('change', handler);
+                if (path === 'level' || path === 'spellAbility') el.addEventListener('change', recalculateAll);
+            });
+        }
+
+        // Riporta i dati dentro i campi.
+        function syncBoundInputs() {
+            document.querySelectorAll('[data-bind]').forEach(el => {
+                const val = getByPath(character, el.getAttribute('data-bind'));
+                el.value = val ?? '';
+            });
+        }
+
+        // Ridisegna l’intera scheda.
+        function renderAll() {
+            syncBoundInputs();
+            renderPortrait();
+            renderCompactAbilities();
+            renderActionEconomy();
+            renderStdActions2024();
+            renderSkills();
+            renderSpellSlots();
+            renderSpells();
+            renderInventory();
+            renderBuild();
+            updateCombatUI();
+        }
+
+        // Ricalcola i valori derivati da livello e caratteristiche.
+        function recalculateAll() {
+            character.level = Math.max(1, Math.min(20, parseInt(character.level, 10) || 1));
+            const levelInput = document.querySelector('[data-bind="level"]');
+            if (levelInput) levelInput.value = character.level;
+            renderCompactAbilities();
+            renderSkills();
+            updateCombatUI();
+            saveData();
+        }
+
+        // Mostra il pannello scelto ed evidenzia la sua linguetta.
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('grid');
+            });
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('border-dnd-red', 'text-dnd-red');
+                b.classList.add('border-transparent', 'muted-text');
+            });
+            const actionsWrap = document.getElementById('tab-actions-wrap');
+            if (actionsWrap) {
+                actionsWrap.classList.toggle('border-dnd-red', id === 'actions');
+                actionsWrap.classList.toggle('border-transparent', id !== 'actions');
+            }
+            const panel = document.getElementById(`content-${id}`);
+            if (panel) {
+                panel.classList.remove('hidden');
+                if (id === 'notes') panel.classList.add('grid');
+            }
+            const btn = document.getElementById(`tab-${id}`);
+            if (btn) {
+                btn.classList.add('text-dnd-red');
+                btn.classList.remove('border-transparent', 'muted-text');
+                if (id !== 'actions') btn.classList.add('border-dnd-red');
+            }
+        }
+
+        // Apre o chiude una descrizione e ruota la freccia.
+        function toggleAccordion(descId, chevId) {
+            document.getElementById(descId)?.classList.toggle('hidden');
+            document.getElementById(chevId)?.classList.toggle('rotate-90');
+        }
+
+        // Apre la guida dall’inizio e porta il focus sul tasto Chiudi.
+        function openHelp() {
+            const overlay = byId('helpOverlay');
+            overlay.hidden = false;
+            overlay.scrollTop = 0;
+            byId('helpCloseBtn').focus();
+        }
+
+        // Chiude la guida e rimette il focus sul tasto "?".
+        function closeHelp() {
+            byId('helpOverlay').hidden = true;
+            byId('helpBtn').focus();
+        }
+
+        // Permette di chiudere la guida con il tasto Esc.
+        function bindHelpEvents() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !byId('helpOverlay').hidden) closeHelp();
+            });
+        }
+
+        // Mostra una finestra modale.
+        function openModal(id) { byId(id).classList.replace('hidden', 'flex'); }
+
+        // Nasconde una finestra modale.
+        function closeModal(id) { byId(id).classList.replace('flex', 'hidden'); }
+
+        // Mostra un messaggio per 2,2 secondi.
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            t.classList.replace('hidden', 'flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.replace('flex', 'hidden'), 2200);
+        }
+
+        /* =====================================================
+           SCHERMO INTERO DEL BROWSER (con prefissi per i browser meno recenti)
+           ===================================================== */
+
+        // Dice se la pagina è a schermo intero.
+        function getFullscreenElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement
+                || document.mozFullScreenElement || document.msFullscreenElement || null;
+        }
+
+        // Entra o esce; avvisa se il browser non lo permette.
+        function toggleBrowserFullscreen() {
+            const root = document.documentElement;
+            const isOpen = Boolean(getFullscreenElement());
+            const action = isOpen
+                ? document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen
+                : root.requestFullscreen || root.webkitRequestFullscreen || root.mozRequestFullScreen || root.msRequestFullscreen;
+            const fail = () => showToast('Schermo intero non disponibile in questo browser');
+            if (!action) return fail();
+            try {
+                const result = action.call(isOpen ? document : root);
+                if (result && result.catch) result.catch(fail);
+            } catch (e) { fail(); }
+        }
+
+        // Aggiorna icona ed etichetta del tasto.
+        function updateFullscreenButton() {
+            const isOpen = Boolean(getFullscreenElement());
+            const btn = byId('fullscreenBtn');
+            const label = isOpen ? 'Esci da schermo intero' : 'Schermo intero';
+            btn.title = label;
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('aria-pressed', String(isOpen));
+            byId('fullscreenIcon').className = `fa-solid ${isOpen ? 'fa-minimize' : 'fa-maximize'} text-dnd-gold`;
+        }
+
+        // Tiene il tasto allineato anche quando si esce con Esc.
+        function bindFullscreenEvents() {
+            ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange']
+                .forEach(name => document.addEventListener(name, updateFullscreenButton));
+        }
+
+        /* =====================================================
+           TEMA
+           ===================================================== */
+
+        // Applica il tema a pagina e icona.
+        function applyTheme(t) {
+            const dark = t !== 'parchment';
+            document.body.classList.toggle('theme-dark', dark);
+            document.body.classList.toggle('theme-parchment', !dark);
+            document.documentElement.classList.toggle('dark', dark);
+            document.getElementById('themeIcon').className = dark ? 'fa-solid fa-scroll text-dnd-gold' : 'fa-solid fa-moon text-dnd-red';
+        }
+
+        // Legge il tema salvato.
+        function loadTheme() {
+            let t = 'dark';
+            try { t = localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) {}
+            applyTheme(t);
+        }
+
+        // Alterna scuro e pergamena.
+        function toggleTheme() {
+            const next = document.body.classList.contains('theme-dark') ? 'parchment' : 'dark';
+            applyTheme(next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        }
+
+        /* =====================================================
+           RITRATTO
+           ===================================================== */
+
+        // Mostra l’immagine, o il segnaposto se manca o non si carica.
+        function renderPortrait() {
+            const img = document.getElementById('portraitImg');
+            const ph = document.getElementById('portraitPlaceholder');
+            if (!img || !ph) return;
+            if (character.portrait) {
+                img.src = character.portrait;
+                img.onerror = () => { img.classList.add('hidden'); ph.classList.remove('hidden'); };
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+            } else {
+                img.removeAttribute('src');
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+            }
+        }
+
+        // Legge un file immagine e lo salva come testo (data URL).
+        function uploadPortrait(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                character.portrait = String(evt.target?.result || '');
+                renderPortrait();
+                saveData();
+                showToast('Ritratto salvato!');
+            };
+            reader.readAsDataURL(file);
+            e.target.value = '';
+        }
+
+        // Apre la finestra per l’indirizzo dell’immagine.
+        function openUrlModal() {
+            document.getElementById('portraitUrlInput').value = character.portrait || '';
+            openModal('urlModal');
+        }
+
+        // Chiude quella finestra.
+        function closeUrlModal() { closeModal('urlModal'); }
+
+        // Salva l’indirizzo inserito.
+        function savePortraitUrl() {
+            const url = (document.getElementById('portraitUrlInput').value || '').trim();
+            if (url) {
+                character.portrait = url;
+                renderPortrait();
+                saveData();
+                showToast('Ritratto aggiornato!');
+            }
+            closeUrlModal();
+        }
+
+        // Elimina il ritratto.
+        function removePortrait() {
+            character.portrait = '';
+            renderPortrait();
+            saveData();
+        }
+
+        /* =====================================================
+           CARATTERISTICHE E ABILITÀ
+           ===================================================== */
+
+        // Disegna le 6 caratteristiche con modificatore e tiro salvezza.
+        function renderCompactAbilities() {
+            const prof = getProfBonus(character.level);
+            const grid = document.getElementById('abilityGridCompact');
+            if (!grid) return;
+            grid.innerHTML = ABILITIES.map(ab => {
+                const score = character.scores[ab.id] ?? 10;
+                const mod = getMod(score);
+                const isSave = Boolean(character.saves[ab.id]);
+                const saveTotal = mod + (isSave ? prof : 0);
+                return `
+                    <div class="sheet-input rounded-lg p-1.5 flex flex-col justify-between gap-1 hover:border-dnd-gold/50 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-bold uppercase tracking-wider muted-text">${ab.abbr}</span>
+                            <input type="number" min="1" max="30" value="${score}" onchange="updateAbility('${ab.id}', this.value)" class="w-8 text-center bg-transparent border-b border-dnd-border/60 text-xs font-bold focus:outline-none focus:border-dnd-red">
+                        </div>
+                        <button type="button" onclick="rollD20('Prova ${escapeAttr(ab.name)}', ${mod})" class="w-full py-0.5 rounded sheet-card hover:border-dnd-red hover:text-dnd-red font-fantasy text-xl font-extrabold transition" title="Tira ${escapeAttr(ab.name)}">
+                            ${fmtMod(mod)}
+                        </button>
+                        <div class="flex items-center justify-between pt-0.5 border-t border-dnd-border/30">
+                            <button type="button" onclick="toggleSave('${ab.id}')" class="flex items-center gap-1 text-[10px] muted-text hover:text-dnd-red" title="Competenza TS">
+                                <span class="w-3 h-3 rounded-full border ${isSave ? 'bg-dnd-red border-dnd-red' : 'border-gray-500'} inline-block"></span>
+                                <span>TS</span>
+                            </button>
+                            <button type="button" onclick="rollD20('TS ${escapeAttr(ab.name)}', ${saveTotal})" class="text-[11px] font-bold hover:text-dnd-red transition">${fmtMod(saveTotal)}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Cambia un punteggio (da 1 a 30) e ricalcola.
+        function updateAbility(id, val) {
+            character.scores[id] = Math.max(1, Math.min(30, parseInt(val, 10) || 10));
+            recalculateAll();
+        }
+
+        // Attiva o toglie la competenza in un tiro salvezza.
+        function toggleSave(id) {
+            character.saves[id] = !character.saves[id];
+            renderCompactAbilities();
+            saveData();
+        }
+
+        // Disegna le abilità con il totale calcolato.
+        function renderSkills() {
+            const prof = getProfBonus(character.level);
+            const container = document.getElementById('skillsContainer');
+            if (!container) return;
+            container.innerHTML = SKILLS.map(sk => {
+                const lvl = character.skills[sk.id] || 0;
+                const total = getMod(character.scores[sk.ab]) + (prof * lvl);
+                let icon = '<i class="fa-regular fa-circle text-gray-500"></i>';
+                if (lvl === 1) icon = '<i class="fa-solid fa-circle text-dnd-red"></i>';
+                if (lvl === 2) icon = '<i class="fa-solid fa-star text-dnd-gold"></i>';
+                const abbr = ABILITIES.find(a => a.id === sk.ab)?.abbr || '';
+                return `
+                    <div class="flex items-center justify-between py-1.5 px-2.5 rounded sheet-input">
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="cycleSkill('${sk.id}')" class="text-[11px]" title="Cambia competenza">${icon}</button>
+                            <span class="text-xs">${escapeHtml(sk.name)} <span class="text-[9px] muted-text">(${abbr})</span></span>
+                        </div>
+                        <button type="button" onclick="rollD20('${escapeAttr(sk.name)}', ${total})" class="text-xs font-bold hover:text-dnd-red">${fmtMod(total)}</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Ciclo: nessuna, competenza, maestria.
+        function cycleSkill(id) {
+            character.skills[id] = ((character.skills[id] || 0) + 1) % 3;
+            renderSkills();
+            updateCombatUI();
+            saveData();
+        }
+
+        /* =====================================================
+           COMBATTIMENTO, PUNTI FERITA E RIPOSI
+           ===================================================== */
+
+        // Aggiorna competenza, iniziativa, passive, ispirazione, magia e tiri contro la morte.
+        function updateCombatUI() {
+            renderSpells();
+            const prof = getProfBonus(character.level);
+            document.getElementById('profBonusDisplay').innerText = fmtMod(prof);
+            document.getElementById('initDisplay').innerText = fmtMod(getMod(character.scores.dex));
+
+            document.getElementById('passivePerc').innerText = 10 + getMod(character.scores.wis) + (prof * (character.skills.perception || 0));
+            document.getElementById('passiveInv').innerText = 10 + getMod(character.scores.int) + (prof * (character.skills.investigation || 0));
+            document.getElementById('passiveIns').innerText = 10 + getMod(character.scores.wis) + (prof * (character.skills.insight || 0));
+
+            const inspVal = Math.max(0, Math.min(4, parseInt(character.inspiration, 10) || 0));
+            for (let i = 1; i <= 4; i++) {
+                const icon = document.querySelector(`.insp-star-${i} i`);
+                if (icon) icon.className = i <= inspVal ? 'fa-solid fa-star text-dnd-gold drop-shadow' : 'fa-regular fa-star opacity-40';
+            }
+
+            const spMod = getMod(character.scores[character.spellAbility || 'cha']);
+            document.getElementById('spellDC').innerText = 8 + prof + spMod;
+            document.getElementById('spellAttackBonus').innerText = fmtMod(prof + spMod);
+
+            for (let i = 0; i < 3; i++) {
+                document.querySelector(`.death-s-${i}`)?.classList.toggle('bg-emerald-500', Boolean(character.deathSaves.success[i]));
+                document.querySelector(`.death-f-${i}`)?.classList.toggle('bg-dnd-red', Boolean(character.deathSaves.fail[i]));
+            }
+            updateHpBar();
+        }
+
+        // Imposta le stelle; un secondo tocco sulla stessa ne toglie una.
+        function setInspiration(val) {
+            const current = parseInt(character.inspiration, 10) || 0;
+            character.inspiration = Math.max(0, Math.min(4, current === val ? val - 1 : val));
+            updateCombatUI();
+            saveData();
+        }
+
+        // Larghezza e colore della barra PF.
+        function updateHpBar() {
+            const max = Math.max(1, parseInt(character.hp.max, 10) || 1);
+            const curr = Math.max(0, Math.min(max, parseInt(character.hp.current, 10) || 0));
+            const pct = (curr / max) * 100;
+            const bar = document.getElementById('hpBar');
+            if (!bar) return;
+            bar.style.width = `${pct}%`;
+            bar.className = `h-full transition-all duration-300 ${pct > 50 ? 'bg-emerald-500' : pct > 25 ? 'bg-amber-500' : 'bg-dnd-red'}`;
+        }
+
+        // Applica danni (prima sui PF temporanei) o cure.
+        function modifyHP(dir) {
+            const delta = Math.max(0, parseInt(document.getElementById('hpDelta').value, 10) || 0);
+            let curr = Math.max(0, parseInt(character.hp.current, 10) || 0);
+            let temp = Math.max(0, parseInt(character.hp.temp, 10) || 0);
+            const max = Math.max(1, parseInt(character.hp.max, 10) || 1);
+            if (dir === -1) {
+                if (temp >= delta) temp -= delta;
+                else { curr = Math.max(0, curr - (delta - temp)); temp = 0; }
+                showToast(`Subiti ${delta} danni`);
+            } else {
+                curr = Math.min(max, curr + delta);
+                showToast(`Recuperati ${delta} PF`);
+            }
+            character.hp.current = curr;
+            character.hp.temp = temp;
+            document.getElementById('hpCurrent').value = curr;
+            document.getElementById('hpTemp').value = temp;
+            updateHpBar();
+            saveData();
+        }
+
+        // Segna un successo o un fallimento.
+        function toggleDeathSave(type, idx) {
+            character.deathSaves[type][idx] = !character.deathSaves[type][idx];
+            updateCombatUI();
+            saveData();
+        }
+
+        // Ricarica le capacità brevi e spende un Dado Vita.
+        function shortRest() {
+            rechargeActions(['short']);
+            if ((character.hitDice.current || 0) > 0) {
+                character.hitDice.current--;
+                document.getElementById('hdCurrent').value = character.hitDice.current;
+                const m = String(character.hitDice.total || '1d8').match(/d(\d+)/i);
+                const sides = m ? parseInt(m[1], 10) : 8;
+                const roll = rollDie(sides);
+                const conMod = getMod(character.scores.con);
+                const total = Math.max(1, roll + conMod);
+                character.hp.current = Math.min(character.hp.max, (parseInt(character.hp.current, 10) || 0) + total);
+                document.getElementById('hpCurrent').value = character.hp.current;
+                updateHpBar();
+                addLogEntry('Riposo Breve', `${roll} ${fmtMod(conMod)}`, total, 'emerald');
+                showToast(`Riposo Breve: +${total} PF`);
+            } else {
+                showToast('Riposo Breve (nessun Dado Vita rimasto)');
+            }
+            saveData();
+        }
+
+        // Ripristina PF, slot, capacità e parte dei Dadi Vita.
+        function longRest() {
+            rechargeActions(['short', 'long']);
+            character.hp.current = character.hp.max;
+            character.hp.temp = 0;
+            character.deathSaves = { success: [false, false, false], fail: [false, false, false] };
+            const lvl = Math.max(1, parseInt(character.level, 10) || 1);
+            character.hitDice.current = Math.min(lvl, (parseInt(character.hitDice.current, 10) || 0) + Math.max(1, Math.floor(lvl / 2)));
+            for (let l = 1; l <= 9; l++) {
+                if (character.spellSlots[l]) character.spellSlots[l].used = 0;
+            }
+            renderAll();
+            saveData();
+            showToast('Riposo Lungo completato!');
+        }
+
+        /* =====================================================
+           AZIONI, AZIONI BONUS, REAZIONI E PASSIVI
+           ===================================================== */
+
+        // Disegna le quattro liste.
+        function renderActionEconomy() {
+            const configs = [
+                { key: 'actions', btnClass: 'bg-emerald-600/15 text-emerald-500 border-emerald-500/30 hover:bg-emerald-600 hover:text-white' },
+                { key: 'bonusActions', btnClass: 'bg-sky-600/15 text-sky-400 border-sky-500/30 hover:bg-sky-600 hover:text-white' },
+                { key: 'reactions', btnClass: 'bg-purple-600/15 text-purple-400 border-purple-500/30 hover:bg-purple-600 hover:text-white' },
+                { key: 'passives', btnClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30 hover:bg-slate-600 hover:text-white' }
+            ];
+            configs.forEach(({ key, btnClass }) => {
+                const container = document.getElementById(`list-${key}`);
+                if (!container) return;
+                const items = Array.isArray(character[key]) ? character[key] : [];
+                if (items.length === 0) {
+                    container.innerHTML = `<p class="text-[11px] muted-text italic px-1 py-2 text-center col-span-full">Nessuna voce.</p>`;
+                    return;
+                }
+                container.innerHTML = items.map((item, i) => {
+                    const hitVal = String(item.hit || '').trim();
+                    const dmgVal = String(item.dmg || '').trim();
+                    const hitNum = parseInt(hitVal, 10) || 0;
+                    const uses = item.uses || 0;
+                    const left = uses - (item.used || 0);
+                    const rest = item.recharge === 'short' ? 'Riposo breve' : item.recharge === 'long' ? 'Riposo lungo' : '';
+                    return `
+                        <div class="sheet-card rounded-lg p-2 space-y-1 text-xs">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <input type="text" value="${escapeAttr(item.name)}" onchange="updateActionItem('${key}', ${i}, 'name', this.value)" class="bg-transparent font-bold text-xs w-full focus:outline-none" placeholder="Nome">
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${hitVal ? `<button type="button" onclick="rollD20('Colpire: ${escapeJs(item.name)}', ${hitNum})" class="border px-1.5 py-0.5 rounded text-[10px] font-bold transition ${btnClass}" title="Tira per Colpire"><i class="fa-solid fa-dice-d20"></i> ${escapeHtml(hitVal)}</button>` : ''}
+                                    ${dmgVal ? `<button type="button" onclick="rollFormula('${escapeJs(item.name)} (Danno)', '${escapeJs(dmgVal)}')" class="bg-dnd-gold/15 text-dnd-gold border border-dnd-gold/30 hover:bg-dnd-gold hover:text-black px-1.5 py-0.5 rounded text-[10px] font-bold transition" title="Tira Danno">${escapeHtml(dmgVal)}</button>` : ''}
+                                    <button type="button" onclick="openActionRollModal('${key}', ${i})" class="muted-text hover:text-dnd-gold px-1" title="Modifica dettagli"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                                    <button type="button" onclick="removeActionItem('${key}', ${i})" class="muted-text hover:text-dnd-red px-1" title="Elimina"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                                </div>
+                            </div>
+                            <input type="text" value="${escapeAttr(item.desc || '')}" onchange="updateActionItem('${key}', ${i}, 'desc', this.value)" class="w-full bg-transparent text-[11px] muted-text focus:outline-none" placeholder="Descrizione breve...">
+                            ${uses || rest ? `<div class="flex flex-wrap items-center gap-1">
+                                ${uses ? `<button type="button" onclick="changeActionUses('${key}', ${i}, 1)" class="border px-1.5 py-0.5 rounded text-[10px] font-bold transition ${btnClass} ${left ? '' : 'opacity-40'}" title="Usa 1">Utilizzi ${left}/${uses}</button>
+                                <button type="button" onclick="changeActionUses('${key}', ${i}, -1)" class="muted-text hover:text-dnd-gold px-1" title="Recupera 1"><i class="fa-solid fa-rotate-left text-[10px]"></i></button>` : ''}
+                                ${rest ? `<span class="border border-dnd-gold/30 text-dnd-gold px-1.5 py-0.5 rounded text-[10px] font-bold">${rest}</span>` : ''}
+                            </div>` : ''}
+                            <button type="button" onclick="toggleAccordion('act-desc-${key}-${i}', 'act-chev-${key}-${i}')" class="flex items-center gap-1 text-[10px] muted-text hover:text-dnd-gold">
+                                <i id="act-chev-${key}-${i}" class="fa-solid fa-chevron-right transition-transform duration-200"></i> Dettagli
+                            </button>
+                            <div id="act-desc-${key}-${i}" class="hidden pt-1.5 text-[11px] muted-text border-t border-dnd-border/30 leading-relaxed whitespace-pre-wrap">${item.fullDesc ? escapeHtml(item.fullDesc) : '<span class="italic opacity-60">Nessuna descrizione completa.</span>'}</div>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        // Aggiunge una voce.
+        function addActionItem(key) {
+            if (!Array.isArray(character[key])) character[key] = [];
+            character[key].push({ name: 'Nuova Voce', hit: key === 'actions' ? '+4' : '', dmg: key === 'actions' ? '1d6+2' : '', desc: '', fullDesc: '', uses: 0, used: 0, recharge: '' });
+            renderActionEconomy();
+            saveData();
+        }
+
+        // Modifica un campo di una voce.
+        function updateActionItem(key, i, field, val) {
+            if (!character[key]?.[i]) return;
+            character[key][i][field] = val;
+            saveData();
+        }
+
+        // Elimina una voce.
+        function removeActionItem(key, i) {
+            if (!character[key]?.[i]) return;
+            character[key].splice(i, 1);
+            renderActionEconomy();
+            saveData();
+        }
+
+        // Consuma o recupera un utilizzo.
+        function changeActionUses(key, i, delta) {
+            const item = character[key]?.[i];
+            if (!item) return;
+            item.used = Math.max(0, Math.min(item.uses || 0, (item.used || 0) + delta));
+            renderActionEconomy();
+            saveData();
+        }
+
+        // Azzera gli utilizzi spesi per i tipi di riposo indicati.
+        function rechargeActions(types) {
+            ['actions', 'bonusActions', 'reactions', 'passives'].forEach(key => {
+                (character[key] || []).forEach(item => { if (types.includes(item.recharge)) item.used = 0; });
+            });
+            renderActionEconomy();
+        }
+
+        // Apre i dettagli di una voce.
+        function openActionRollModal(key, i) {
+            const item = character[key]?.[i];
+            if (!item) return;
+            document.getElementById('actionRollKey').value = key;
+            document.getElementById('actionRollIndex').value = String(i);
+            document.getElementById('actionRollHit').value = item.hit || '';
+            document.getElementById('actionRollDmg').value = item.dmg || '';
+            document.getElementById('actionUses').value = item.uses || '';
+            document.getElementById('actionRecharge').value = item.recharge || '';
+            document.getElementById('actionFullDesc').value = item.fullDesc || '';
+            openModal('actionRollModal');
+        }
+
+        // Chiude i dettagli.
+        function closeActionRollModal() { closeModal('actionRollModal'); }
+
+        // Salva i dettagli.
+        function saveActionRolls() {
+            const key = document.getElementById('actionRollKey').value;
+            const i = parseInt(document.getElementById('actionRollIndex').value, 10);
+            const item = character[key]?.[i];
+            if (!item) return closeActionRollModal();
+            item.hit = (document.getElementById('actionRollHit').value || '').trim();
+            item.dmg = (document.getElementById('actionRollDmg').value || '').trim();
+            item.uses = Math.max(0, Math.min(99, parseInt(document.getElementById('actionUses').value, 10) || 0));
+            item.used = Math.min(item.used || 0, item.uses);
+            item.recharge = document.getElementById('actionRecharge').value;
+            item.fullDesc = document.getElementById('actionFullDesc').value;
+            renderActionEconomy();
+            saveData();
+            closeActionRollModal();
+        }
+
+        // Disegna azioni standard e manovre.
+        function renderStdActions2024() {
+            if (!character.standardActions2024) character.standardActions2024 = clone(DEFAULT_STD_ACTIONS_2024);
+            [
+                { key: 'standard', elId: 'stdActions2024List' },
+                { key: 'maneuvers', elId: 'stdManeuvers2024List' }
+            ].forEach(({ key, elId }) => {
+                const container = document.getElementById(elId);
+                if (!container) return;
+                const list = character.standardActions2024[key] || [];
+                if (list.length === 0) {
+                    container.innerHTML = `<p class="text-[11px] muted-text italic col-span-full py-2">Nessuna voce.</p>`;
+                    return;
+                }
+                container.innerHTML = list.map((item, i) => `
+                    <div class="sheet-input rounded-lg p-2.5 flex flex-col gap-1">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <input type="text" value="${escapeAttr(item.name)}" onchange="updateStdAction('${key}', ${i}, 'name', this.value)" class="bg-transparent text-xs sm:text-sm font-bold w-full focus:outline-none">
+                            <button type="button" onclick="removeStdAction('${key}', ${i})" class="muted-text hover:text-dnd-red px-1 shrink-0" title="Elimina"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                        </div>
+                        <textarea rows="2" onchange="updateStdAction('${key}', ${i}, 'desc', this.value)" class="bg-transparent text-[11px] muted-text w-full focus:outline-none resize-none leading-snug" placeholder="Descrizione...">${escapeHtml(item.desc)}</textarea>
+                    </div>
+                `).join('');
+            });
+        }
+
+        // Aggiunge un’azione o manovra.
+        function addStdAction(key) {
+            if (!character.standardActions2024) character.standardActions2024 = { standard: [], maneuvers: [] };
+            character.standardActions2024[key].push({ name: key === 'standard' ? 'Nuova Azione' : 'Nuova Manovra', desc: '' });
+            renderStdActions2024();
+            saveData();
+        }
+
+        // Modifica un’azione o manovra.
+        function updateStdAction(key, i, field, val) {
+            if (!character.standardActions2024?.[key]?.[i]) return;
+            character.standardActions2024[key][i][field] = val;
+            saveData();
+        }
+
+        // Elimina un’azione o manovra.
+        function removeStdAction(key, i) {
+            if (!character.standardActions2024?.[key]?.[i]) return;
+            character.standardActions2024[key].splice(i, 1);
+            renderStdActions2024();
+            saveData();
+        }
+
+        // Vista espansa del solo riquadro azioni (dentro la pagina).
+        function toggleActionsFullscreen() {
+            const overlay = document.getElementById('actionsFullscreen');
+            const block = document.getElementById('actionsBlock');
+            const opening = overlay.classList.contains('hidden');
+            document.getElementById(opening ? 'actionsFullscreenBody' : 'content-actions').appendChild(block);
+            overlay.classList.toggle('hidden', !opening);
+            if (opening) {
+                renderStdActions2024();
+                renderMagicActions();
+            }
+        }
+
+        /* =====================================================
+           INCANTESIMI E SLOT
+           ===================================================== */
+
+        // Disegna gli slot dei livelli da 1 a 9.
+        function renderSpellSlots() {
+            renderMagicActions();
+            const grid = document.getElementById('spellSlotsGrid');
+            if (!grid) return;
+            grid.innerHTML = [1,2,3,4,5,6,7,8,9].map(l => {
+                const slot = character.spellSlots[l] || { max: 0, used: 0 };
+                const pips = Array.from({ length: slot.max }, (_, i) =>
+                    `<button type="button" onclick="toggleSpellSlot(${l}, ${i})" class="w-4 h-4 rounded-full border border-dnd-gold ${i < slot.used ? '' : 'bg-dnd-gold'}" title="${i < slot.used ? 'Usato' : 'Disponibile'}"></button>`
+                ).join('');
+                return `
+                    <div class="sheet-input rounded-lg p-1.5 text-center space-y-1">
+                        <div class="flex items-center justify-center gap-1 text-[10px] muted-text font-bold">
+                            <span>${l}°</span>
+                            <input type="number" min="0" max="9" value="${slot.max}" onchange="updateSlotMax(${l}, this.value)" class="w-6 text-center bg-transparent border-b border-dnd-border/60 focus:outline-none">
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-1">${pips}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Usa o recupera uno slot.
+        function toggleSpellSlot(level, i) {
+            const slot = character.spellSlots[level];
+            if (!slot) return;
+            slot.used = i < slot.used ? slot.used - 1 : slot.used + 1;
+            renderSpellSlots();
+            saveData();
+        }
+
+        // Cambia il numero massimo di slot.
+        function updateSlotMax(level, val) {
+            const max = Math.max(0, Math.min(9, parseInt(val, 10) || 0));
+            const used = Math.min(max, character.spellSlots[level]?.used || 0);
+            character.spellSlots[level] = { max, used };
+            renderSpellSlots();
+            saveData();
+        }
+
+        // Elenco filtrato per livello e ordinato.
+        function renderSpells() {
+            renderMagicActions();
+            const list = byId('spellsList');
+            if (!list) return;
+            const filter = byId('spellFilter')?.value || 'all';
+            const items = character.spells
+                .map((spell, i) => ({ spell, i }))
+                .filter(({ spell }) => filter === 'all' || String(spell.level) === filter)
+                .sort((a, b) => a.spell.level - b.spell.level);
+            list.innerHTML = items.length
+                ? items.map(({ spell, i }) => renderSpellCard(spell, i, 'tab')).join('')
+                : '<p class="text-[11px] muted-text italic col-span-full py-3 text-center">Nessun incantesimo.</p>';
+        }
+
+        // Scheda di un incantesimo, identica nella scheda Incantesimi e nella vista espansa ("view" rende unici gli id).
+        function renderSpellCard(spell, i, view) {
+            const isOpen = openSpells.has(spell);
+            const dc = 8 + getProfBonus(character.level) + getMod(character.scores[character.spellAbility || 'cha']);
+            const chip = 'border px-1.5 py-0.5 rounded text-[10px] font-bold';
+            const comps = ['v', 's', 'm'].filter(k => spell[k]).map(k => k.toUpperCase()).join(', ');
+            const badges = [
+                spell.hit ? `<button type="button" onclick="rollSpellHit(${i})" class="${chip} bg-purple-600/15 text-purple-400 border-purple-500/30 hover:bg-purple-600 hover:text-white" title="Tira per Colpire"><i class="fa-solid fa-dice-d20"></i> ${escapeHtml(spell.hit)}</button>` : '',
+                spell.dmg ? `<button type="button" onclick="rollSpellDamage(${i})" class="${chip} bg-dnd-gold/15 text-dnd-gold border-dnd-gold/30 hover:bg-dnd-gold hover:text-black" title="Tira Danno"><i class="fa-solid fa-burst"></i> ${escapeHtml(spell.dmg)}</button>` : '',
+                spell.save ? `<span class="${chip} border-sky-500/30 text-sky-400">TS ${escapeHtml(spell.save)} CD ${dc}</span>` : '',
+                comps ? `<span class="${chip} border-slate-500/30 muted-text">${comps}${spell.m && spell.material ? ` (${escapeHtml(spell.material)})` : ''}</span>` : ''
+            ].join('');
+            const field = (name) => `data-spell="${i}" data-field="${name}" onchange="updateSpell(${i}, '${name}', this.value)"`;
+            return `
+                <div class="sheet-card rounded-lg p-2 space-y-1 text-xs">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="toggleSpellPrepared(${i})" class="px-1" title="${spell.prepared ? 'Preparato' : 'Non preparato'}" aria-pressed="${Boolean(spell.prepared)}">
+                            <i class="${spell.prepared ? 'fa-solid text-dnd-gold' : 'fa-regular muted-text'} fa-bookmark"></i>
+                        </button>
+                        <input type="text" value="${escapeAttr(spell.name)}" ${field('name')} class="bg-transparent font-bold w-full min-w-0 focus:outline-none" placeholder="Nome">
+                        <select ${field('level')} class="sheet-input rounded text-[10px]" aria-label="Livello">
+                            ${[0,1,2,3,4,5,6,7,8,9].map(l => `<option value="${l}" ${l === spell.level ? 'selected' : ''}>${l === 0 ? 'Trucc.' : l + '°'}</option>`).join('')}
+                        </select>
+                        <button type="button" onclick="openSpellModal(${i})" class="muted-text hover:text-dnd-gold px-1" title="Modifica dettagli"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                        <button type="button" onclick="removeSpell(${i})" class="muted-text hover:text-dnd-red px-1" title="Elimina"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                    </div>
+                    <input type="text" value="${escapeAttr(spell.desc)}" ${field('desc')} class="w-full bg-transparent text-[11px] muted-text focus:outline-none" placeholder="Descrizione breve...">
+                    ${badges ? `<div class="flex flex-wrap items-center gap-1">${badges}</div>` : ''}
+                    <button type="button" onclick="toggleSpellDetails('${view}', ${i})" class="flex items-center gap-1 text-[10px] muted-text hover:text-dnd-gold">
+                        <i id="spell-chev-${view}-${i}" class="fa-solid fa-chevron-right transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}"></i> Dettagli
+                    </button>
+                    <div id="spell-desc-${view}-${i}" class="${isOpen ? '' : 'hidden'} pt-1.5 text-[11px] muted-text border-t border-dnd-border/30 leading-relaxed whitespace-pre-wrap">${spell.fullDesc ? escapeHtml(spell.fullDesc) : '<span class="italic opacity-60">Nessuna descrizione estesa.</span>'}</div>
+                </div>`;
+        }
+
+        // Apre o chiude la descrizione estesa e se ne ricorda ai ridisegni successivi.
+        function toggleSpellDetails(view, i) {
+            const spell = character.spells[i];
+            if (!openSpells.delete(spell)) openSpells.add(spell);
+            toggleAccordion(`spell-desc-${view}-${i}`, `spell-chev-${view}-${i}`);
+        }
+
+        // Tiro per colpire dell'incantesimo.
+        function rollSpellHit(i) {
+            const spell = character.spells[i];
+            rollD20(`Colpire: ${spell.name}`, parseInt(spell.hit, 10) || 0);
+        }
+
+        // Tiro dei danni (o della cura) dell'incantesimo.
+        function rollSpellDamage(i) {
+            const spell = character.spells[i];
+            rollFormula(`${spell.name} (Danno)`, spell.dmg);
+        }
+
+        // Apre la finestra dei dettagli di un incantesimo.
+        function openSpellModal(i) {
+            const spell = character.spells[i];
+            if (!spell) return;
+            byId('spellModalIndex').value = String(i);
+            byId('spellModalTitle').innerText = spell.name || 'Incantesimo';
+            ['hit', 'dmg', 'save', 'material', 'fullDesc'].forEach(k => { byId(`spellModal-${k}`).value = spell[k] || ''; });
+            ['v', 's', 'm'].forEach(k => { byId(`spellModal-${k}`).checked = Boolean(spell[k]); });
+            openModal('spellModal');
+        }
+
+        // Salva i dettagli e ridisegna entrambe le viste.
+        function saveSpellModal() {
+            const spell = character.spells[parseInt(byId('spellModalIndex').value, 10)];
+            if (spell) {
+                ['hit', 'dmg', 'save', 'material'].forEach(k => { spell[k] = byId(`spellModal-${k}`).value.trim(); });
+                spell.fullDesc = byId('spellModal-fullDesc').value;
+                ['v', 's', 'm'].forEach(k => { spell[k] = byId(`spellModal-${k}`).checked; });
+                renderSpells();
+                saveData();
+            }
+            closeModal('spellModal');
+        }
+
+        // Riquadro "Azioni magiche" della vista espansa: CD, slot e incantesimi per livello.
+        function renderMagicActions() {
+            const box = byId('magicActionsBox');
+            const spells = character.spells || [];
+            box.classList.toggle('hidden', spells.length === 0);
+            if (!spells.length) return;
+
+            const prof = getProfBonus(character.level);
+            const mod = getMod(character.scores[character.spellAbility || 'cha']);
+            byId('magicDC').innerText = 8 + prof + mod;
+            byId('magicAttack').innerText = fmtMod(prof + mod);
+
+            byId('magicSlots').innerHTML = Object.entries(character.spellSlots)
+                .filter(([, slot]) => slot.max > 0)
+                .map(([level, slot]) => `
+                    <div class="sheet-input rounded-lg px-2 py-1 flex items-center gap-1 text-[10px] font-bold">
+                        <span class="muted-text">${level}°</span>
+                        ${Array.from({ length: slot.max }, (_, i) => `<button type="button" onclick="toggleSpellSlot(${level}, ${i})" class="w-4 h-4 rounded-full border border-dnd-gold ${i < slot.used ? '' : 'bg-dnd-gold'}" aria-label="Slot di livello ${level}: ${i < slot.used ? 'usato' : 'disponibile'}"></button>`).join('')}
+                    </div>`).join('');
+
+            byId('magicSpells').innerHTML = spells
+                .map((spell, i) => ({ spell, i }))
+                .sort((a, b) => a.spell.level - b.spell.level)
+                .map(({ spell, i }) => renderSpellCard(spell, i, 'full'))
+                .join('');
+        }
+
+        // Aggiunge un incantesimo del livello filtrato.
+        function addSpell() {
+            const filter = document.getElementById('spellFilter')?.value || 'all';
+            character.spells.push({ name: 'Nuovo incantesimo', level: filter === 'all' ? 1 : parseInt(filter, 10), prepared: false, desc: '', fullDesc: '', hit: '', dmg: '', save: '', v: false, s: false, m: false, material: '' });
+            renderSpells();
+            saveData();
+        }
+
+        // Modifica un incantesimo.
+        function updateSpell(i, field, val) {
+            if (!character.spells[i]) return;
+            character.spells[i][field] = field === 'level' ? parseInt(val, 10) : val;
+            if (field === 'level') renderSpells();
+            // Allinea la copia dello stesso campo nell'altra vista senza ridisegnare (non si perde il clic in corso)
+            else document.querySelectorAll(`[data-spell="${i}"][data-field="${field}"]`).forEach(el => { el.value = val; });
+            saveData();
+        }
+
+        // Segna come preparato.
+        function toggleSpellPrepared(i) {
+            if (!character.spells[i]) return;
+            character.spells[i].prepared = !character.spells[i].prepared;
+            renderSpells();
+            saveData();
+        }
+
+        // Elimina un incantesimo.
+        function removeSpell(i) {
+            character.spells.splice(i, 1);
+            renderSpells();
+            saveData();
+        }
+
+        /* =====================================================
+           INVENTARIO
+           ===================================================== */
+
+        // Scheda di un oggetto, comune a consumabili e oggetti chiave.
+        function renderItemCard(category, item, i) {
+            const isConsumable = category === 'consumables';
+            const prefix = isConsumable ? 'cons' : 'key';
+            const chevColor = isConsumable ? 'text-amber-500' : 'text-indigo-400';
+            const qtyControls = isConsumable ? `
+                <button type="button" onclick="changeConsumableQty(${i}, -1)" class="w-6 h-6 rounded sheet-input hover:border-dnd-red hover:text-dnd-red flex items-center justify-center text-[10px]" aria-label="Diminuisci"><i class="fa-solid fa-minus"></i></button>
+                <span class="w-6 text-center text-xs font-extrabold ${item.qty > 0 ? 'text-amber-500' : 'text-dnd-red'}">${item.qty}</span>
+                <button type="button" onclick="changeConsumableQty(${i}, 1)" class="w-6 h-6 rounded sheet-input hover:border-emerald-500 hover:text-emerald-500 flex items-center justify-center text-[10px]" aria-label="Aumenta"><i class="fa-solid fa-plus"></i></button>` : '';
+            return `
+                <div class="sheet-card rounded-lg overflow-hidden">
+                    <div class="flex items-start justify-between gap-2 px-2.5 py-2">
+                        <button type="button" onclick="toggleAccordion('${prefix}-desc-${i}', '${prefix}-chev-${i}')" class="flex items-start gap-2 flex-1 text-left min-w-0">
+                            <i id="${prefix}-chev-${i}" class="fa-solid fa-chevron-right text-[10px] ${chevColor} transition-transform duration-200 shrink-0 mt-1"></i>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold truncate">${escapeHtml(item.name)}</div>
+                                ${item.shortDesc ? `<div class="text-[11px] muted-text truncate">${escapeHtml(item.shortDesc)}</div>` : ''}
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-1 shrink-0">${qtyControls}
+                            <button type="button" onclick="openEditItemModal('${category}', ${i})" class="muted-text hover:text-dnd-gold px-1" aria-label="Modifica"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                            <button type="button" onclick="removeInventoryItem('${category}', ${i})" class="muted-text hover:text-dnd-red px-1" aria-label="Elimina"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                        </div>
+                    </div>
+                    <div id="${prefix}-desc-${i}" class="hidden px-3 pb-2.5 pt-1.5 text-[11px] muted-text border-t border-dnd-border/30 leading-relaxed whitespace-pre-wrap">${item.description ? escapeHtml(item.description) : '<span class="italic opacity-60">Nessuna descrizione completa.</span>'}</div>
+                </div>`;
+        }
+
+        // Disegna le due liste.
+        function renderInventory() {
+            [
+                { category: 'consumables', elId: 'consumablesList', empty: 'Nessun consumabile.' },
+                { category: 'keyItems', elId: 'keyItemsList', empty: 'Nessun oggetto chiave.' }
+            ].forEach(({ category, elId, empty }) => {
+                const container = byId(elId);
+                if (!container) return;
+                const items = character[category];
+                container.innerHTML = items.length
+                    ? items.map((item, i) => renderItemCard(category, item, i)).join('')
+                    : `<p class="text-[11px] muted-text italic py-3 text-center">${empty}</p>`;
+            });
+        }
+
+        // Aumenta o diminuisce la quantità.
+        function changeConsumableQty(i, delta) {
+            const item = character.consumables?.[i];
+            if (!item) return;
+            item.qty = Math.max(0, (parseInt(item.qty, 10) || 0) + delta);
+            renderInventory();
+            saveData();
+        }
+
+        // Elimina un oggetto.
+        function removeInventoryItem(category, i) {
+            character[category].splice(i, 1);
+            renderInventory();
+            saveData();
+        }
+
+        // La quantità compare solo per i consumabili.
+        function toggleEditItemQtyField() {
+            const cat = document.getElementById('editItemCategory').value;
+            document.getElementById('editItemQtyGroup').classList.toggle('hidden', cat !== 'consumables');
+        }
+
+        // Compila e apre la finestra oggetto.
+        function showItemModal({ mode, category, index, title, item }) {
+            byId('editItemMode').value = mode;
+            byId('editItemOrigCat').value = category;
+            byId('editItemIndex').value = String(index);
+            byId('editItemModalTitle').innerText = title;
+            byId('editItemCategory').value = category;
+            byId('editItemQty').value = String(item.qty ?? 1);
+            byId('editItemName').value = item.name || '';
+            byId('editItemShortDesc').value = item.shortDesc || '';
+            byId('editItemDescription').value = item.description || '';
+            toggleEditItemQtyField();
+            openModal('editItemModal');
+            setTimeout(() => byId('editItemName').focus(), 40);
+        }
+
+        // Finestra vuota per un nuovo oggetto.
+        function openNewItemModal(category) {
+            const title = category === 'consumables' ? 'Aggiungi Consumabile' : 'Aggiungi Oggetto Chiave';
+            showItemModal({ mode: 'create', category, index: -1, title, item: {} });
+        }
+
+        // Finestra con i dati di un oggetto esistente.
+        function openEditItemModal(category, i) {
+            const item = character[category]?.[i];
+            if (item) showItemModal({ mode: 'edit', category, index: i, title: 'Modifica Oggetto', item });
+        }
+
+        // Chiude la finestra oggetto.
+        function closeEditItemModal() { closeModal('editItemModal'); }
+
+        // Crea, aggiorna o sposta l’oggetto.
+        function saveEditItemModal() {
+            const mode = document.getElementById('editItemMode').value;
+            const origCat = document.getElementById('editItemOrigCat').value;
+            const index = parseInt(document.getElementById('editItemIndex').value, 10);
+            const newCat = document.getElementById('editItemCategory').value;
+            const name = (document.getElementById('editItemName').value || '').trim();
+            if (!name) return showToast("Inserisci il nome dell'oggetto");
+            const shortDesc = (document.getElementById('editItemShortDesc').value || '').trim();
+            const description = document.getElementById('editItemDescription').value || '';
+            const qty = Math.max(0, parseInt(document.getElementById('editItemQty').value, 10) || 0);
+            const payload = newCat === 'consumables' ? { name, qty, shortDesc, description } : { name, shortDesc, description };
+            if (mode === 'edit' && index >= 0 && character[origCat]?.[index]) {
+                if (origCat === newCat) character[origCat][index] = payload;
+                else { character[origCat].splice(index, 1); character[newCat].push(payload); }
+                showToast(`Aggiornato "${name}"`);
+            } else {
+                character[newCat].push(payload);
+                showToast(`Aggiunto "${name}"`);
+            }
+            renderInventory();
+            saveData();
+            closeEditItemModal();
+        }
+
+        /* =====================================================
+           BUILD (privilegi e tratti)
+           ===================================================== */
+
+        // Disegna l’elenco.
+        function renderBuild() {
+            const container = document.getElementById('buildList');
+            if (!container) return;
+            const list = Array.isArray(character.build) ? character.build : [];
+            if (!list.length) {
+                container.innerHTML = `<p class="text-[11px] muted-text italic py-3 text-center">Nessun privilegio nella Build.</p>`;
+                return;
+            }
+            container.innerHTML = list.map((item, i) => `
+                <div class="sheet-card rounded-lg p-2 space-y-1 text-xs">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <input type="text" value="${escapeAttr(item.name)}" onchange="updateBuildItem(${i}, 'name', this.value)" class="bg-transparent font-bold text-xs w-full focus:outline-none" placeholder="Nome">
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="openEditBuildModal(${i})" class="muted-text hover:text-dnd-gold px-1" title="Modifica"><i class="fa-solid fa-pen text-[10px]"></i></button>
+                            <button type="button" onclick="removeBuildItem(${i})" class="muted-text hover:text-dnd-red px-1" title="Elimina"><i class="fa-solid fa-trash text-[10px]"></i></button>
+                        </div>
+                    </div>
+                    <input type="text" value="${escapeAttr(item.shortDesc || '')}" onchange="updateBuildItem(${i}, 'shortDesc', this.value)" class="w-full bg-transparent text-[11px] muted-text focus:outline-none" placeholder="Descrizione breve...">
+                    <button type="button" onclick="toggleAccordion('build-desc-${i}', 'build-chev-${i}')" class="flex items-center gap-1 text-[10px] muted-text hover:text-dnd-gold">
+                        <i id="build-chev-${i}" class="fa-solid fa-chevron-right transition-transform duration-200"></i> Dettagli
+                    </button>
+                    <div id="build-desc-${i}" class="hidden pt-1.5 text-[11px] muted-text border-t border-dnd-border/30 leading-relaxed whitespace-pre-wrap">${item.description ? escapeHtml(item.description) : '<span class="italic opacity-60">Nessuna descrizione estesa.</span>'}</div>
+                </div>
+            `).join('');
+        }
+
+        // Modifica un campo.
+        function updateBuildItem(i, field, val) {
+            if (!character.build?.[i]) return;
+            character.build[i][field] = val;
+            saveData();
+        }
+
+        // Elimina una voce.
+        function removeBuildItem(i) { character.build.splice(i, 1); renderBuild(); saveData(); }
+
+        // Finestra vuota per una nuova voce.
+        function openNewBuildModal() {
+            document.getElementById('buildModalIndex').value = '-1';
+            document.getElementById('buildModalTitle').innerText = 'Aggiungi alla Build';
+            document.getElementById('buildModalName').value = '';
+            document.getElementById('buildModalShortDesc').value = '';
+            document.getElementById('buildModalDesc').value = '';
+            openModal('buildModal');
+            setTimeout(() => document.getElementById('buildModalName').focus(), 40);
+        }
+
+        // Finestra con i dati di una voce.
+        function openEditBuildModal(i) {
+            const item = character.build?.[i];
+            if (!item) return;
+            document.getElementById('buildModalIndex').value = String(i);
+            document.getElementById('buildModalTitle').innerText = 'Modifica Build';
+            document.getElementById('buildModalName').value = item.name || '';
+            document.getElementById('buildModalShortDesc').value = item.shortDesc || '';
+            document.getElementById('buildModalDesc').value = item.description || '';
+            openModal('buildModal');
+            setTimeout(() => document.getElementById('buildModalName').focus(), 40);
+        }
+
+        // Chiude la finestra.
+        function closeBuildModal() { closeModal('buildModal'); }
+
+        // Salva la voce.
+        function saveBuildModal() {
+            const i = parseInt(document.getElementById('buildModalIndex').value, 10);
+            const name = (document.getElementById('buildModalName').value || '').trim();
+            if (!name) return showToast('Inserisci il nome');
+            const payload = {
+                name,
+                shortDesc: (document.getElementById('buildModalShortDesc').value || '').trim(),
+                description: document.getElementById('buildModalDesc').value || ''
+            };
+            if (i >= 0 && character.build?.[i]) character.build[i] = payload;
+            else character.build.push(payload);
+            renderBuild();
+            saveData();
+            closeBuildModal();
+        }
+
+        /* =====================================================
+           TIRI DI DADO
+           ===================================================== */
+
+        // Apre o chiude il pannello dei dadi.
+        function toggleDiceDrawer() { document.getElementById('diceDrawer').classList.toggle('translate-x-full'); }
+
+        // Sceglie normale, vantaggio o svantaggio.
+        function setRollMode(mode) {
+            rollMode = mode;
+            ['normal', 'adv', 'dis'].forEach(m => {
+                document.getElementById(`mode-${m}`).className = m === mode
+                    ? 'flex-1 py-1 rounded font-bold bg-dnd-red text-white'
+                    : 'flex-1 py-1 rounded font-bold sheet-input';
+            });
+        }
+
+        // Tira 1d20 (2 con vantaggio/svantaggio) e somma il modificatore.
+        function rollD20(label, mod = 0) {
+            const r1 = rollDie(20);
+            let chosen = r1, detail = `${r1}`, color = 'default';
+            if (rollMode !== 'normal') {
+                const r2 = rollDie(20);
+                chosen = rollMode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
+                detail = `[${r1},${r2}]→${chosen}`;
+            }
+            if (chosen === 20) color = 'gold';
+            if (chosen === 1) color = 'red';
+            addLogEntry(label, `${detail}${mod !== 0 ? ' ' + fmtMod(mod) : ''}`, chosen + mod, color);
+            document.getElementById('diceDrawer').classList.remove('translate-x-full');
+        }
+
+        // d20 + Destrezza.
+        function rollInitiative() { rollD20('Iniziativa', getMod(character.scores.dex)); }
+
+        // d20 + competenza + caratteristica da incantatore.
+        function rollSpellAttack() { rollD20('Attacco Magico', getProfBonus(character.level) + getMod(character.scores[character.spellAbility || 'cha'])); }
+
+        // Tira un dado qualsiasi.
+        function rollCustomDie(sides) {
+            if (sides === 20) return rollD20('Tiro d20', 0);
+            const r = rollDie(sides);
+            addLogEntry(`Tiro d${sides}`, `${r}`, r, 'default');
+        }
+
+        // Interpreta formule come 1d8+4 e le tira.
+        function rollFormula(label, formula) {
+            const m = String(formula || '').replace(/\s+/g, '').match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+            if (!m) return showToast(`Formula non valida: ${formula}`);
+            const count = Math.min(50, Math.max(1, parseInt(m[1], 10)));
+            const sides = Math.max(2, parseInt(m[2], 10));
+            let sum = 0; const rolls = [];
+            for (let i = 0; i < count; i++) { const r = rollDie(sides); rolls.push(r); sum += r; }
+            const mod = m[3] ? parseInt(m[3], 10) : 0;
+            addLogEntry(label, `[${rolls.join('+')}]${mod !== 0 ? ' ' + fmtMod(mod) : ''}`, sum + mod, 'gold');
+            document.getElementById('diceDrawer').classList.remove('translate-x-full');
+        }
+
+        // Aggiunge il risultato in cima al log.
+        function addLogEntry(label, detail, total, color) {
+            const log = document.getElementById('rollLog');
+            if (!log) return;
+            if (log.querySelector('p.italic')) log.innerHTML = '';
+            const c = color === 'gold' ? 'text-dnd-gold' : color === 'red' ? 'text-dnd-red' : color === 'emerald' ? 'text-emerald-400' : '';
+            const el = document.createElement('div');
+            el.className = 'sheet-input rounded-lg p-2 flex items-center justify-between animate-roll border-l-4 border-l-dnd-red';
+            el.innerHTML = `<div><p class="text-xs font-bold">${escapeHtml(label)}</p><p class="text-[10px] muted-text">${escapeHtml(detail)}</p></div><div class="font-fantasy text-xl font-extrabold ${c}">${total}</div>`;
+            log.prepend(el);
+        }
+
+        // Svuota il log.
+        function clearRollLog() {
+            document.getElementById('rollLog').innerHTML = `<p class="text-xs muted-text text-center italic mt-4">Cronologia svuotata.</p>`;
+        }
+
+        /* =====================================================
+           IMPORTA, ESPORTA E RIPRISTINA
+           ===================================================== */
+
+        // Scarica la scheda come file JSON.
+        function exportJSON() {
+            try {
+                const blob = new Blob([JSON.stringify(character, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${(character.name || 'personaggio').replace(/[^a-z0-9_-]+/gi, '_')}_dnd2024.json`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast('JSON esportato!');
+            } catch (e) { showToast('Errore durante l’esportazione'); }
+        }
+
+        // Legge un file JSON e lo normalizza.
+        function importJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const data = JSON.parse(String(evt.target?.result || ''));
+                    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Formato non valido');
+                    character = normalizeCharacterData(data);
+                    saveData();
+                    renderAll();
+                    showToast('Personaggio importato!');
+                } catch (err) { showToast('File JSON non valido'); }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        // Chiede conferma.
+        function openResetModal() { openModal('resetModal'); }
+
+        // Annulla il ripristino.
+        function closeResetModal() { closeModal('resetModal'); }
+
+        // Ricarica il personaggio di esempio.
+        function confirmReset() {
+            character = cloneDefault();
+            saveData();
+            renderAll();
+            closeResetModal();
+            showToast('Ser Valerius ripristinato!');
+        }
+
+        /* =====================================================
+           AVVIO: parte quando la pagina è pronta
+           ===================================================== */
+
+        // Carica tema e dati, collega i campi, disegna la scheda.
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadData();
+            bindInputs();
+            bindFullscreenEvents();
+            bindHelpEvents();
+            renderAll();
+            lastState = JSON.stringify(character);
+        });
+    </script>
+    <!-- Funzionamento offline (solo se pubblicata in HTTPS) e richiesta di conservare i dati salvati -->
+    <script>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    </script>
+</body>
+</html>
